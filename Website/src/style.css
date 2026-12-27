@@ -1791,3 +1791,595 @@ em {
     height: clamp(325px, calc(100svh - 266px), 430px);
   }
 }
+
+/* Studio 01 · hardware close-ups */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+[data-page='home'] #stage:not(.full) #scrub {
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+}
+[data-page='home'] #stage:not(.full) .transport {
+  flex: 0 1 330px;
+  min-width: 0;
+}
+#stage.full .inspect {
+  display: none;
+}
+.inspect {
+  height: 54px;
+  padding: 0 12px 0 20px;
+  border-radius: 40px;
+  gap: 13px;
+  background: #212124;
+  color: white;
+  white-space: nowrap;
+  letter-spacing: -0.018em;
+  font-weight: 535;
+  font-size: 14px;
+  box-shadow: 0 4px 24px #15152615;
+}
+.inspect i,
+.tour-controls button[data-step] {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.inspect i {
+  width: 30px;
+  height: 30px;
+  background: #ffffff28;
+  transition: background 0.22s ease;
+}
+.inspect:hover {
+  background: #333336;
+  color: white;
+}
+.inspect:hover i {
+  background: #ffffff42;
+}
+.tour-short {
+  display: none;
+}
+#inspection {
+  background: white;
+  color: var(--ink);
+  width: min(994px, 92vw);
+  border-radius: 32px;
+  box-shadow: 0 30px 90px #0003;
+  overflow: auto;
+  max-width: none;
+  max-height: 92svh;
+  overscroll-behavior: contain;
+}
+#inspection::backdrop,
+#media::backdrop {
+  background: #13131985;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.tour-layout {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  position: relative;
+}
+#inspection figure {
+  margin: 0;
+  overflow: hidden;
+  background: #e8e8ed;
+  height: clamp(490px, 63svh, 640px);
+  touch-action: pan-y;
+}
+#inspection img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 48%;
+}
+.tour-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(28px, 3.6vw, 55px);
+}
+.tour-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 570;
+  color: var(--muted);
+  letter-spacing: -0.012em;
+}
+.tour-index {
+  color: #66666d;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.tour-index:before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  border-bottom: 1px solid #bcbcc2;
+  vertical-align: middle;
+  margin-right: 12px;
+}
+.tour-story h2 {
+  font-size: clamp(34px, 3.65vw, 52px);
+  margin: 0 0 20px;
+  text-wrap: balance;
+  letter-spacing: -0.046em;
+  line-height: 1.06;
+}
+.tour-story p {
+  font-size: clamp(16px, 1.26vw, 19px);
+  line-height: 1.55;
+  letter-spacing: -0.016em;
+  margin: 0;
+  text-wrap: pretty;
+}
+.tour-controls,
+.tour-controls [role='group'] {
+  display: flex;
+  align-items: center;
+}
+.tour-controls {
+  justify-content: space-between;
+  gap: 10px;
+}
+.tour-controls [role='group'] {
+  gap: 4px;
+  background: #f2f2f5;
+  padding: 4px;
+  border-radius: 40px;
+}
+.tour-controls button {
+  min-height: 40px;
+  border-radius: 36px;
+  font-size: 14px;
+  padding: 0 14px;
+  letter-spacing: -0.015em;
+}
+.tour-controls button[data-step],
+#inspection .close {
+  background: #f1f1f3;
+  color: var(--ink);
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+#inspection .close {
+  top: 16px;
+  right: 16px;
+  background: #f1f1f3ec;
+}
+.tour-controls button[data-step]:hover,
+#inspection .close:hover {
+  background: #e3e3e7;
+}
+.tour-controls [aria-pressed='true'] {
+  background: white;
+  color: #1d1d1f;
+  box-shadow: 0 1px 7px #17172318;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #inspection[open] {
+    animation: arrive 0.28s cubic-bezier(0.2, 0.75, 0.34, 1);
+  }
+}
+@media (max-width: 1000px) {
+  .tour-copy {
+    padding: 32px 22px 24px;
+  }
+  .tour-controls button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .tour-controls {
+    gap: 6px;
+  }
+}
+@media (max-width: 800px) {
+  #inspection {
+    width: min(94vw, 510px);
+    border-radius: 24px;
+  }
+  .tour-layout {
+    grid-template-columns: 1fr;
+  }
+  #inspection figure {
+    height: clamp(185px, 40svh, 420px);
+  }
+  .tour-story {
+    min-height: 165px;
+  }
+  .tour-story h2 {
+    font-size: clamp(26px, 7vw, 34px);
+    margin-bottom: 12px;
+  }
+  .tour-story p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .tour-copy {
+    padding: 21px;
+    gap: 18px;
+  }
+  .tour-top {
+    font-size: 13px;
+  }
+  #inspection .close {
+    top: 12px;
+    right: 12px;
+  }
+  .tour-controls button {
+    font-size: 13px;
+    padding-inline: clamp(6px, 2.2vw, 12px);
+  }
+}
+@media (max-width: 540px) {
+  [data-page='home'] #stage:not(.full) #scrub {
+    gap: 8px;
+    padding: 0;
+  }
+  [data-page='home'] #stage:not(.full) .transport {
+    flex: 1 1 0;
+    padding: 6px 12px 6px 6px;
+    gap: 8px;
+    height: 52px;
+  }
+  [data-page='home'] #stage:not(.full) .transport label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(100%);
+  }
+  [data-page='home'] #stage:not(.full) .transport output {
+    min-width: 42px;
+  }
+  .inspect {
+    font-size: 13px;
+    height: 52px;
+    padding: 0 10px 0 15px;
+    gap: 8px;
+  }
+  .tour-wide {
+    display: none;
+  }
+  .tour-short {
+    display: inline;
+  }
+  .inspect i {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-width: 365px) {
+  .tour-copy {
+    padding-inline: 14px;
+  }
+  .tour-controls button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .tour-controls [role='group'] {
+    gap: 0;
+  }
+  .tour-controls button[data-step] {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #inspection {
+    width: 94vw;
+  }
+  .tour-layout {
+    grid-template-columns: 38% 62%;
+  }
+  #inspection figure {
+    height: 100%;
+    min-height: 275px;
+    position: relative;
+  }
+  #inspection img {
+    position: absolute;
+    inset: 0;
+  }
+  .tour-copy {
+    padding: 20px;
+    gap: 16px;
+  }
+  .tour-story {
+    min-height: 0;
+  }
+  .tour-story h2 {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+  .tour-story p {
+    font-size: 14px;
+  }
+}
+/* The event strip shows the archived instants. The scrubber handles everything between them. */
+[data-page='lab'] .badge {
+  left: 2%;
+  top: 24px;
+}
+[data-page='lab'] #viewport {
+  inset: 18px 0 132px;
+}
+[data-page='lab'] #stage {
+  min-height: 600px;
+}
+.checkpoints {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(500px, 96%);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 3px;
+  gap: 2px;
+}
+.checkpoints button {
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 50px;
+  border-radius: 16px;
+  font-size: 13px;
+  color: #505057;
+  padding: 4px;
+}
+.checkpoints small {
+  font-family: inherit;
+  line-height: 1.25;
+  font-size: 11px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: #696970;
+}
+.checkpoints button:hover {
+  background: #e7e7ed;
+}
+.checkpoints [aria-current='step'] {
+  color: var(--accent);
+  background: #e0edff;
+}
+.checkpoints [aria-current='step'] small {
+  color: inherit;
+}
+.monitor {
+  display: none;
+}
+[data-page='lab'] #stage.full {
+  min-height: 0;
+}
+[data-page='lab'] .full .badge {
+  display: none;
+}
+[data-page='lab'] .full #viewport {
+  top: 64px;
+}
+[data-page='lab'] .full .monitor,
+[data-page='lab'] #stage:not(.full) .monitor {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 20px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #515159;
+  background: #ffffffeb;
+  border-radius: 28px;
+  box-shadow: 0 4px 20px #1d1d1f06;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+[data-page='lab'] #stage:not(.full) .monitor {
+  display: none;
+}
+.monitor b {
+  border-right: 1px solid var(--line);
+  padding-right: clamp(6px, 2.25vw, 14px);
+  font-weight: 620;
+  color: var(--accent);
+}
+.monitor strong {
+  color: var(--ink);
+  font-weight: 630;
+}
+@media (max-width: 940px) {
+  [data-page='lab'] #stage {
+    min-height: 610px;
+  }
+  [data-page='lab'] #viewport {
+    bottom: 175px;
+  }
+  .checkpoints {
+    bottom: 119px;
+    width: min(450px, 98%);
+  }
+  .plan-mode[data-page='lab'] .checkpoints {
+    bottom: 76px;
+  }
+  .plan-mode[data-page='lab'] #viewport {
+    bottom: 132px;
+  }
+}
+@media (max-width: 730px) {
+  [data-page='lab'] #stage:not(.full) {
+    min-height: 0;
+    height: clamp(430px, 116vw, 565px);
+  }
+  [data-page='lab'].plan-mode #stage:not(.full) {
+    height: clamp(377px, 103vw, 530px);
+  }
+  [data-page='lab'] #viewport,
+  [data-page='lab'].plan-mode #viewport {
+    inset: 54px 0 168px;
+  }
+  [data-page='lab'].plan-mode #viewport {
+    bottom: 120px;
+  }
+  [data-page='lab'] .badge {
+    display: none;
+  }
+  [data-page='lab'] #stage:not(.full) .monitor,
+  [data-page='lab'] #stage.full .monitor {
+    display: flex;
+    top: 11px;
+    left: 0;
+    transform: none;
+    width: calc(100% - 52px);
+    height: 44px;
+    padding: 0 8px;
+    gap: clamp(5px, 2vw, 13px);
+    font-size: clamp(10px, 3vw, 13px);
+  }
+  [data-page='lab'] #stage.full .monitor {
+    left: 10px;
+    width: calc(100% - 78px);
+  }
+  [data-page='lab'] .stack {
+    top: 11px;
+  }
+  [data-page='lab'] #stage:not(.full) .stack {
+    padding: 0;
+  }
+  [data-page='lab'] #stage:not(.full) .stack button:first-child {
+    width: 44px;
+    height: 44px;
+  }
+  [data-page='lab'] #stage:not(.full) .stack button:not(:first-child) {
+    display: none;
+  }
+  [data-page='lab'] #stage.full .stack {
+    right: 8px;
+    top: 11px;
+  }
+  [data-page='lab'] #stage.full #viewport {
+    right: 38px;
+  }
+  [data-page='lab'] #stage:not(.full) #scrub {
+    bottom: 10px;
+  }
+  [data-page='lab'] #stage.full #scrub {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding-inline: 8px;
+  }
+  [data-page='lab'] .checkpoints {
+    width: 100%;
+    bottom: 116px;
+    gap: 0;
+    padding: 0;
+  }
+  [data-page='lab'].plan-mode .checkpoints {
+    bottom: 65px;
+  }
+  [data-page='lab'] #stage.full .checkpoints {
+    bottom: calc(106px + max(10px, env(safe-area-inset-bottom)));
+  }
+  [data-page='lab'].plan-mode #stage.full .checkpoints {
+    bottom: calc(55px + max(10px, env(safe-area-inset-bottom)));
+  }
+  .checkpoints button {
+    min-height: 46px;
+    font-size: clamp(11px, 3.18vw, 13px);
+    border-radius: 13px;
+  }
+  .checkpoints small {
+    font-size: 10px;
+  }
+  [data-page='lab'] aside {
+    padding-top: 12px;
+  }
+  [data-page='lab'] aside h2 {
+    margin-block: 10px;
+  }
+  [data-page='lab'] aside p {
+    margin-bottom: 12px;
+  }
+  [data-page='lab'] .options {
+    margin: 12px 0;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  [data-page='lab'] #stage.full .views {
+    display: none;
+  }
+  [data-page='lab'] #stage.full #viewport {
+    inset: 40px 38px 96px;
+  }
+  [data-page='lab'] #stage.full .monitor {
+    top: 4px;
+    padding: 6px 10px;
+    height: 33px;
+  }
+  [data-page='lab'] #stage.full .checkpoints {
+    bottom: 54px;
+  }
+  [data-page='lab'] #stage.full #scrub {
+    bottom: 4px;
+  }
+  [data-page='lab'] #stage.full .transport {
+    height: 44px;
+  }
+  [data-page='lab'] #stage.full .stack {
+    top: 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  [data-page='lab'] #stage.full .monitor,
+  [data-page='lab'] #stage:not(.full) .monitor {
+    gap: 4px;
+    padding: 0 2px;
+  }
+  .monitor b {
+    padding-right: 4px;
+  }
+}
+@media (min-width: 731px) and (max-width: 940px) {
+  [data-page='lab'] .stack {
+    right: 0;
+  }
+  [data-page='lab'] #stage:not(.full) #viewport {
+    right: 30px;
+  }
+}
+@media (max-width: 730px) and (orientation: landscape) and (max-height: 520px) {
+  [data-page='lab'] #stage.full .monitor {
+    width: calc(100% - 76px);
+  }
+  [data-page='lab'].plan-mode #stage.full .checkpoints {
+    bottom: 54px;
+  }
+}
+
+@media (max-width: 365px) {
+  [data-page='home'] #stage:not(.full) .transport {
+    gap: 5px;
+    padding-right: 9px;
+  }
+  .inspect {
+    padding: 0 11px;
+  }
+  .inspect i {
+    display: none;
+  }
+}

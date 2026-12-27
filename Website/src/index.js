@@ -31,6 +31,7 @@ import {
   Orbit,
   CirclePlay,
 } from 'lucide'
+import { productTour, tourButton } from './tour.js'
 import { loadAsset } from './assets.js'
 import { planViewer } from './plan.js'
 import { viewer } from './viewer.js'
@@ -147,11 +148,18 @@ function runOptions() {
     '</select></div></div>'
   )
 }
-function changeTrial(i) {
+function changeTrial(i, preserveTime = false) {
+  const seconds = state.frame * r.dt
+  const wasAtEnd = state.frame === r.events.end
   active = i
   assets.active = r = runs[i]
   state.play = false
-  state.frame = r.events.pickup
+  // Compare the same instant, or the settled result for trials of different lengths.
+  state.frame = preserveTime
+    ? wasAtEnd
+      ? r.events.end
+      : Math.min(r.events.end, Math.round(seconds / r.dt))
+    : r.events.pickup
   v?.model({ ...baseline, ...r.config })
   refresh()
   v?.pose(0, 0, state.frame)
@@ -163,9 +171,13 @@ document.addEventListener('change', (e) => {
     let index = runs.findIndex(
       (d) => matching(d) && d.config.seed === r.config.seed,
     )
-    changeTrial(index < 0 ? runs.findIndex(matching) : index)
+    changeTrial(index < 0 ? runs.findIndex(matching) : index, true)
+    $('#scenario').focus({ preventScroll: true })
   }
-  if (e.target.id === 'seed') changeTrial(+e.target.value)
+  if (e.target.id === 'seed') {
+    changeTrial(+e.target.value, true)
+    $('#seed').focus({ preventScroll: true })
+  }
 })
 async function unpack() {
   if (archive !== 'idle') return
@@ -252,6 +264,7 @@ const photoNames = () =>
       '滑台侧视',
     ],
   )
+const openTour = productTour(t, photoNames, assets.photos)
 const tag = (s) => `<div class="tag">${s}</div>`
 const btn = (action, contents, cls = '', title = '') =>
   `<button data-act="${action}" class="${cls}" ${title ? 'aria-label="' + title + '" title="' + title + '"' : ''}>${contents}</button>`
@@ -432,11 +445,11 @@ function panel() {
         '04 / MuJoCo',
         t('Pellet transfer', '小球搬运实验'),
         t(
-          'Keep the seed fixed to compare designs with the same starting positions.',
-          '选择条件和种子，用同一初始球位比较不同设计。',
+          'Keep the seed fixed and switch designs at the same moment.',
+          '固定种子切换方案，对比同一时刻的小球位置。',
         ),
       ) +
-      `${runOptions()}<div id="phase"></div><div id="counts"></div><div class="actions">${btn('replay', icon(Play) + t('Run replay', '播放回放'), 'primary')}${btn('csv', icon(Download) + 'CSV', 'secondary')}</div><p>${t('Replay at half speed. The design sliders do not change recorded trials.', '半速回放。设计滑块不改变已记录的实验。')}</p>`
+      `${runOptions()}<div id="phase"></div><div id="counts"></div><div class="actions">${btn('replay', icon(Play) + t('Play', '播放'), 'primary')}${btn('csv', icon(Download) + 'CSV', 'secondary')}</div><p>${t('Half-speed replay. The design sliders do not change recorded trials.', '按所选实验条件半速回放。设计滑块不会改变已记录的轨迹。')}</p>`
     )
   return (
     intro(
@@ -449,6 +462,21 @@ function panel() {
     ) +
     `<div class="actions">${video()}${btn('save', icon(FileDown) + 'JSON', 'secondary')}</div><p>${t('Inspect the original hardware, model assumptions and reproducibility instructions below.', '下方包含实物记录、建模假设和复现说明。')}</p>`
   )
+}
+// Jump to actual solver events, including custom and shorter runs.
+function checkpoints() {
+  const { pickup, arrive, release, end } = r.events
+  const times = [0, pickup, arrive, release, end]
+  const names = t(
+    ['Start', 'Lift', 'Arrival', 'Release', 'Finish'],
+    ['起点', '提起', '抵达', '释放', '落定'],
+  )
+  return `<div class="checkpoints" role="group" aria-label="${t('Jump to a moment', '跳到关键时刻')}">${times
+    .map(
+      (frame, i) =>
+        `<button data-act="seek:${frame}"><span>${names[i]}</span><small>${(frame * r.dt).toFixed(2)} s</small></button>`,
+    )
+    .join('')}</div>`
 }
 function tools() {
   let lab = state.page === 'lab'
@@ -464,9 +492,24 @@ function tools() {
    .map(([i, k, l]) => btn(k, icon(i, 17), '', l))
    .join('')}</div>`
   $('#scrub').innerHTML =
-    `<div class="transport">${btn('play', icon(state.play ? Pause : Play, 16), 'round', t('Play or pause', '播放或暂停'))}
+    `<div class="transport">${btn('play', icon(state.play ? Pause : Play, 16), 'round', state.play ? t('Pause', '暂停') : t('Play', '播放'))}
  <label for="travel">${lab ? t('Time', '时间') : t('Angle', '角度')}</label><input id="travel" type="range" min="0" max="${lab ? r.frames.length - 1 : state.page === 'home' ? 32 : 35}" step="${lab || (v.preview && state.page === 'home') ? 1 : 0.1}" value="${lab ? state.frame : state.angle}"><output id="value"></output></div>
  <div class="views">${['iso', 'front', 'side', 'top', 'bottom'].map((s, i) => btn('view:' + s, t(['Iso', 'Front', 'Side', 'Top', 'Base'], ['轴测', '正面', '侧面', '俯视', '仰视'])[i], s === state.view ? 'chosen' : '')).join('')}</div>`
+  if (state.page === 'home')
+    $('#scrub').insertAdjacentHTML('beforeend', tourButton(t))
+  if (lab) {
+    $('#toolbar').insertAdjacentHTML(
+      'beforeend',
+      checkpoints() + '<div class="monitor"></div>',
+    )
+    $('#travel').setAttribute(
+      'aria-label',
+      t(
+        'Simulation time, arrow keys move one frame',
+        '仿真时间，方向键逐帧调整',
+      ),
+    )
+  }
   $('#viewport canvas')?.setAttribute(
     'aria-label',
     lab
@@ -533,29 +576,69 @@ function dynamic() {
     let f = state.frame,
       e = r.events,
       res = r.result
+    const phase =
+      f === e.arrive
+        ? t('Arrival', '抵达')
+        : f === 0
+          ? t('Start', '起点')
+          : t(
+              [
+                'Settle',
+                'Open',
+                'Lower',
+                'Close',
+                'Lift',
+                'Transfer',
+                'Release',
+                'At rest',
+              ],
+              ['静置', '张开', '下降', '合拢', '提起', '搬运', '释放', '落定'],
+            )[
+              [
+                e.settle,
+                e.open,
+                e.lower,
+                e.close,
+                e.pickup,
+                e.arrive,
+                e.release,
+                e.end,
+              ].findIndex((n) => f <= n)
+            ]
     $('#phase').textContent =
-      t(
-        [
-          'Settle',
-          'Open',
-          'Lower',
-          'Close',
-          'Lift',
-          'Transfer',
-          'Release',
-          'At rest',
-        ],
-        ['静置', '张开', '下降', '合拢', '提起', '搬运', '释放', '落定'],
-      )[Object.values(e).findIndex((n) => f <= n)] +
+      phase +
       ' · ' +
       fmt(r.frames[f].angle) +
       '°' +
       (v.plan ? '   /   Y ' + fmt(r.frames[f].y) + ' mm' : '')
-    $('#counts').innerHTML = metrics([
-      [t('Lifted', '提起'), f >= e.pickup ? res.pickup : '—'],
-      [t('Lost in transit', '途中掉落'), f >= e.arrive ? res.lost : '—'],
-      [t('Delivered', '交付'), f >= e.end ? res.delivered : '—'],
-    ])
+    const pickup = f >= e.pickup ? res.pickup : '—',
+      lost = f >= e.arrive ? res.lost : '—',
+      delivered = f >= e.end ? res.delivered : '—'
+    $('#travel').setAttribute(
+      'aria-valuetext',
+      phase + ' · ' + $('#value').textContent,
+    )
+    const nextCounts = [pickup, lost, delivered].join('/')
+    if ($('#counts').dataset.totals !== nextCounts) {
+      $('#counts').dataset.totals = nextCounts
+      $('#counts').innerHTML = metrics([
+        [t('Lifted', '提起'), pickup],
+        [t('Lost in transit', '途中掉落'), lost],
+        [t('Delivered', '交付'), delivered],
+      ])
+    }
+    const monitor = $('.monitor')
+    if (monitor.dataset.status !== phase + nextCounts) {
+      monitor.dataset.status = phase + nextCounts
+      monitor.innerHTML = `<b>${phase}</b><span>${t('Lifted', '抓起')} <strong>${pickup}</strong></span><span>${t('Lost', '掉落')} <strong>${lost}</strong></span><span>${t('Delivered', '交付')} <strong>${delivered}</strong></span>`
+    }
+    for (const b of all('.checkpoints button')) {
+      const on = b.dataset.act === 'seek:' + f
+      if (on !== b.hasAttribute('aria-current')) {
+        if (on) b.setAttribute('aria-current', 'step')
+        else b.removeAttribute('aria-current')
+      }
+    }
   }
   if (page === 'analysis') {
     const half = p.gap * 9,
@@ -750,6 +833,7 @@ function full() {
   control.focus({ preventScroll: true })
 }
 document.addEventListener('keydown', (e) => {
+  if ($('#inspection').open) return
   if ($('#media').open && selectedPhoto >= 0 && e.key.startsWith('Arrow'))
     lightbox((selectedPhoto + (e.key === 'ArrowRight' ? 1 : 6)) % 7)
   else if (e.key === 'Escape' && $('.full')) full()
@@ -761,10 +845,13 @@ function play(enabled) {
     progress = state.frame
     $('[data-act="replay"]').innerHTML =
       icon(enabled ? Pause : Play) +
-      (enabled ? t('Pause', '暂停') : t('Run replay', '播放回放'))
+      (enabled ? t('Pause', '暂停') : t('Play', '播放'))
   } else
     progress = Math.acos(state.angle / (state.page === 'home' ? 16 : 17.5) - 1)
-  $('[data-act="play"]').innerHTML = icon(enabled ? Pause : Play, 16)
+  const control = $('[data-act="play"]')
+  control.innerHTML = icon(enabled ? Pause : Play, 16)
+  control.title = enabled ? t('Pause', '暂停') : t('Play', '播放')
+  control.setAttribute('aria-label', control.title)
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-act]')
@@ -818,15 +905,22 @@ document.addEventListener('click', async (e) => {
     case 'preset': {
       const index = presetIndex(presets[i])
       if (index >= 0) {
-        changeTrial(index)
+        changeTrial(index, true)
         $('[data-act="preset:' + i + '"]').focus({ preventScroll: true })
       }
       break
     }
-    case 'replay':
-      if (!state.play && state.frame === r.events.pickup) state.frame = 0
-      play(!state.play)
+    case 'inspect':
+      if (state.play) play(false)
+      openTour()
       break
+    case 'seek':
+      play(false)
+      state.frame = i
+      v?.pose(0, 0, i)
+      dynamic()
+      break
+    case 'replay':
     case 'play':
       play(!state.play)
       break
@@ -958,6 +1052,7 @@ function tick(now) {
 }
 let lastFrame = -1
 function route() {
+  for (const dialog of all('dialog[open]')) dialog.close()
   if ($('.full')) full()
   const hash = location.hash.slice(1)
   enter(pages.includes(hash) ? hash : 'home')

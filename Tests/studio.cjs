@@ -65,6 +65,25 @@ const { chromium } = require('playwright')
     await travel(0)
     await p.waitForTimeout(300)
     assert(!initial.equals(await canvas.screenshot()))
+    await click('inspect')
+    const tour = p.locator('#inspection')
+    await tour.waitFor()
+    for (const [key, image] of [
+      ['ArrowRight', 'IMG_1014.jpg'],
+      ['ArrowRight', 'gripper-open.jpg'],
+      ['ArrowRight', 'IMG_2696.jpg'],
+      ['ArrowLeft', 'gripper-open.jpg'],
+    ]) {
+      await p.keyboard.press(key)
+      const img = tour.locator('img')
+      await img.evaluate((el) => el.decode())
+      assert.equal(await img.getAttribute('src'), image)
+    }
+    await p.keyboard.press('Escape')
+    assert.equal(
+      await p.evaluate(() => document.activeElement.dataset.act),
+      'inspect',
+    )
     await click('full')
     await p.keyboard.press('Escape')
     await click('movie')
@@ -90,6 +109,8 @@ const { chromium } = require('playwright')
             page: document.documentElement.scrollWidth <= innerWidth + 1,
             tabs: el('nav').scrollWidth <= el('nav').clientWidth + 1,
             transport: r('.transport').bottom <= innerHeight + 1,
+            slider:
+              r('#travel').width >= 72 && r('.inspect').right <= innerWidth,
             headline:
               r('h1').height <
               1.55 * parseFloat(getComputedStyle(el('h1')).fontSize),
@@ -105,13 +126,38 @@ const { chromium } = require('playwright')
     await p.setViewportSize({ width: 375, height: 812 })
     await p.locator('.details [data-act="page:lab"]').click()
     await p.locator('.presets').waitFor()
+    // No seeking between selections. Each preset must preserve the selected instant.
+    await click('seek:49')
+    await click('preset:1')
+    assert.equal(await p.locator('#value').textContent(), '1.96 s')
+    assert.equal(await p.locator('#travel').inputValue(), '49')
+    await click('full')
+    await click('seek:66')
+    assert.deepEqual(await p.locator('.monitor strong').allTextContents(), [
+      '32',
+      '9',
+      '22',
+    ])
+    await p.keyboard.press('Escape')
+    for (const [n, expected] of [
+      [0, 32],
+      [1, 22],
+      [2, 0],
+    ]) {
+      await click('preset:' + n)
+      assert.equal(await p.locator('#value').textContent(), '2.64 s')
+      assert.equal(
+        Number(await p.locator('#counts strong').last().textContent()),
+        expected,
+      )
+    }
     await p.locator('#seed').selectOption({ label: '种子 43' })
     for (const [index, delivered] of [
       [1, 20],
       [2, 0],
     ]) {
       await click('preset:' + index)
-      await travel(66)
+      assert.equal(await p.locator('#travel').inputValue(), '66')
       assert.equal(
         await p.locator('#seed option:checked').textContent(),
         '种子 43',
@@ -133,6 +179,32 @@ const { chromium } = require('playwright')
       await p.locator('#seed option:checked').textContent(),
       'Seed 43',
     )
+    await click('seek:36')
+    await p.locator('#travel').press('ArrowRight')
+    assert.equal(await p.locator('#travel').inputValue(), '37')
+    await click('seek:0')
+    assert.equal(await p.locator('#value').textContent(), '0.00 s')
+    for (const [width, height] of [
+      [320, 640],
+      [390, 844],
+      [844, 390],
+      [1366, 850],
+    ]) {
+      await p.setViewportSize({ width, height })
+      await click('full')
+      const ok = await p.evaluate(() => {
+        const rect = (sel) =>
+          document.querySelector(sel).getBoundingClientRect()
+        const monitor = document.querySelector('.monitor')
+        return (
+          monitor.scrollWidth <= monitor.clientWidth + 1 &&
+          rect('.monitor').right <= rect('.stack').left + 1 &&
+          rect('.checkpoints').bottom <= rect('.transport').top + 1
+        )
+      })
+      assert.ok(ok, 'full-screen controls at ' + width)
+      await p.keyboard.press('Escape')
+    }
     await p.goBack()
     await p.locator('[data-page=home]').waitFor()
     await p.addInitScript(() => {
@@ -150,7 +222,7 @@ const { chromium } = require('playwright')
     )
     assert.deepEqual(errors, [])
     console.log(
-      'PASS · deployed assets, 12 hero layouts, preview controls, same-seed comparisons, browser back and gzip fallback',
+      'PASS · deployed assets, 12 hero layouts, photo tour, 4 full-screen layouts, preview controls, same-instant comparisons, browser back and gzip fallback',
     )
   } finally {
     await b.close()

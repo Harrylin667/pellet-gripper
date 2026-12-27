@@ -266,8 +266,11 @@ export function viewer(el, onPart) {
     floor.visible = explode === 0 && mode !== 'lab'
     dirty = true
   }
+  // In narrow layouts one finger scrolls the page. Expand for orbit and zoom.
+  const compact = matchMedia('(max-width: 730px), (pointer: coarse)')
+  compact.addEventListener('change', () => fullscreen(!!el.closest('.full')))
   function fullscreen(enabled) {
-    const interactive = enabled || mode !== 'home'
+    const interactive = enabled || (mode !== 'home' && !compact.matches)
     orbit.enableZoom = interactive
     orbit.touches.ONE = interactive ? T.TOUCH.ROTATE : null
     canvas.style.touchAction = interactive ? 'none' : 'pan-y'

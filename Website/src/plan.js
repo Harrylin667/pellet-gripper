@@ -215,9 +215,12 @@ export function planViewer(el, t) {
     if (home && useFrames && !failed && paintPreview(w, h)) return
     const scale =
       zoom *
-      Math.min((w - 28) / (lab ? 286 : 145), (h - 85) / (lab ? 205 : 125))
+      Math.min(
+        (w - 28) / (lab ? 286 : 145),
+        (h - (lab && w < 540 ? 18 : 85)) / (lab ? 205 : 125),
+      )
     if (scale <= 0) return
-    ctx.translate(w / 2, h / 2 + 9)
+    ctx.translate(w / 2, h / 2 + (lab ? 0 : 9))
     ctx.scale(scale, scale)
     if (lab) {
       const run = assets.active || assets.replay,
@@ -238,9 +241,9 @@ export function planViewer(el, t) {
       line(-60, 103, 200, 103, '#c7d2da', 0.55)
       label(
         70,
-        174,
+        171,
         t('SIDE', '侧视') + '   /   Y ' + f.y.toFixed(1) + ' mm',
-        5,
+        Math.max(5, Math.min(9, 10 / scale)),
       )
       const reach =
         opening(p, f.angle, 12 + p.length) / 2 +
