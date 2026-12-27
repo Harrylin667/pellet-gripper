@@ -1,0 +1,1 @@
+trial_id,layout_block,order,design,video_id,bed_depth_mm,pellet_count,diameter_min_mm,diameter_max_mm,batch_mass_g,sample_size,slot_rear_mm,slot_mid_mm,slot_front_mm,slot_loaded_max_mm,guard_height_mm,guard_setback_mm,angle_deg,voltage_V,peak_current_A,close_s,transfer_s,settle_s,cycle_s,lifted_P,arrived_A,delivered_D,transit_lost_P_minus_A,jammed,uncertain,notes

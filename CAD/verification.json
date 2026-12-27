@@ -1,0 +1,158 @@
+{
+  "V1": {
+    "assumed_parameters": {
+      "gap": 5.4,
+      "width": 16,
+      "length": 56,
+      "guard": 10,
+      "wall": 1.6,
+      "back": 16,
+      "floor": 1.2,
+      "lip": 3.0,
+      "start_z": 12,
+      "pad_w": 5,
+      "pad_l": 14,
+      "pad_h": 3,
+      "bore": 2.2,
+      "holes_z": [
+        30,
+        36
+      ],
+      "pivot_x": 10,
+      "travel_deg": 35,
+      "pellet": 6
+    },
+    "solid_volume_each_mm3": 3060.79204,
+    "stl_triangles": {
+      "left": 1352,
+      "right": 1352
+    },
+    "nearest_gap_mm_by_angle_deg": {
+      "0": 5.4,
+      "5": 7.5473,
+      "10": 9.78936,
+      "15": 12.10914,
+      "20": 14.48897,
+      "25": 16.91074,
+      "30": 19.35603,
+      "35": 21.80621
+    }
+  },
+  "V2": {
+    "assumed_parameters": {
+      "gap": 5.4,
+      "width": 16,
+      "length": 56,
+      "guard": 15,
+      "wall": 1.6,
+      "back": 16,
+      "floor": 1.2,
+      "lip": 3.0,
+      "start_z": 12,
+      "pad_w": 5,
+      "pad_l": 14,
+      "pad_h": 3,
+      "bore": 2.2,
+      "holes_z": [
+        30,
+        36
+      ],
+      "pivot_x": 10,
+      "travel_deg": 35,
+      "pellet": 6
+    },
+    "solid_volume_each_mm3": 3243.19204,
+    "stl_triangles": {
+      "left": 1352,
+      "right": 1352
+    },
+    "nearest_gap_mm_by_angle_deg": {
+      "0": 5.4,
+      "5": 7.5473,
+      "10": 9.78936,
+      "15": 12.10914,
+      "20": 14.48897,
+      "25": 16.91074,
+      "30": 19.35603,
+      "35": 21.80621
+    }
+  },
+  "V3": {
+    "assumed_parameters": {
+      "gap": 5.4,
+      "width": 20,
+      "length": 56,
+      "guard": 10,
+      "wall": 1.6,
+      "back": 16,
+      "floor": 1.2,
+      "lip": 3.0,
+      "start_z": 12,
+      "pad_w": 5,
+      "pad_l": 14,
+      "pad_h": 3,
+      "bore": 2.2,
+      "holes_z": [
+        30,
+        36
+      ],
+      "pivot_x": 10,
+      "travel_deg": 35,
+      "pellet": 6
+    },
+    "solid_volume_each_mm3": 3457.59204,
+    "stl_triangles": {
+      "left": 1352,
+      "right": 1352
+    },
+    "nearest_gap_mm_by_angle_deg": {
+      "0": 5.4,
+      "5": 7.5473,
+      "10": 9.78936,
+      "15": 12.10914,
+      "20": 14.48897,
+      "25": 16.91074,
+      "30": 19.35603,
+      "35": 21.80621
+    }
+  },
+  "V4": {
+    "assumed_parameters": {
+      "gap": 5.4,
+      "width": 16,
+      "length": 64,
+      "guard": 10,
+      "wall": 1.6,
+      "back": 16,
+      "floor": 1.2,
+      "lip": 3.0,
+      "start_z": 12,
+      "pad_w": 5,
+      "pad_l": 14,
+      "pad_h": 3,
+      "bore": 2.2,
+      "holes_z": [
+        30,
+        36
+      ],
+      "pivot_x": 10,
+      "travel_deg": 35,
+      "pellet": 6
+    },
+    "solid_volume_each_mm3": 3419.19204,
+    "stl_triangles": {
+      "left": 1352,
+      "right": 1352
+    },
+    "nearest_gap_mm_by_angle_deg": {
+      "0": 5.4,
+      "5": 7.5473,
+      "10": 9.78936,
+      "15": 12.10914,
+      "20": 14.48897,
+      "25": 16.91074,
+      "30": 19.35603,
+      "35": 21.80621
+    }
+  }
+}

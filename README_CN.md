@@ -1,0 +1,58 @@
+# 双铲式机器人夹爪 · 设计、仿真与优化
+
+Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
+
+[English](README.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
+
+![实物开合、提起、搬运和释放](Prototype/pickup.gif)
+
+**实物成绩是一次抓起 57 颗 BB 球。** 这条记录没有提供多次试验的均值、最高值或最终交付数。视频用于观察动作过程，不能独立核定数量。
+
+我用 SolidWorks 设计末端夹爪，完成打印、机械装配和上机测试。导轨与升降平台是课程设备。双铲从两侧托起小球，闭合后保留略小于球径的缝，意在减少硬夹卡球，同时防止球从缝里漏掉。端部挡板用于减少横向滚落和飞溅。设计意图仍需通过卡球率和掉落率验证。
+
+| 张开 | 闭合 |
+|---|---|
+| ![张开](gripper-open.jpg) | ![闭合](gripper-closed.jpg) |
+
+## 最快体验
+
+1. [下载独立展示页](https://github.com/Harrylin667/pellet-gripper/raw/refs/heads/gh-pages/index.html)，双击下载的 HTML，用支持 WebGL 2 的桌面浏览器打开。顶部点「中文」。移动端若只显示文件预览，改用浏览器打开。
+2. 「概览」先看实物视频，再拖动角度滑块。这里只展示 V1 合拢轨迹的部分球，反向拖动相当于倒放。「模拟实验」才是完整时间序列。
+3. 「机械装配」从下方看齿轮，再切换爆炸图。鼠标左键旋转、滚轮缩放、右键平移。可隐藏组件，导出 GLB 和 PNG。
+4. 「工程分析」将球径设为 6 mm，缝宽从 5.4 调到 5.8 mm，观察最坏情况下的防漏余量如何变成负值。正余量也不能排除楔紧。
+5. 「设计对比」依次查看加高挡板、加宽和加长三版未实物验证的方案。「模拟实验」固定种子 42，比对基准、无端挡板和 6.6 mm 缝宽。下方可导出对照数据和当前回放。
+
+## 重新运行
+
+若从源码重建，可用 Node.js 22 以上版本执行 `npm ci`、`npm test`、`npm run build`。要运行静态服务，执行 `npm start`，访问 [本机展示页](http://127.0.0.1:4173/)。
+
+若要改参数后求解新轨迹，在项目根目录执行以下命令，建议使用 Python 3.12。
+
+```sh
+python -m venv .venv
+# macOS 或 Linux
+. .venv/bin/activate
+# Windows PowerShell 改用 .venv\Scripts\Activate.ps1
+python -m pip install -r Experiments/requirements.txt
+python Experiments/serve.py
+```
+
+访问 [本机求解页](http://127.0.0.1:4174/#lab)，在底部「配置新实验」调整球数、球径、摩擦、重力、开角、闭合时间、托板尺寸、初始偏移和种子，点击「求解并回放」。新结果仅保存在当前标签页，下载 JSON 可留存。离线 HTML 也能生成实验命令。批量运行示例为 `python Experiments/run.py --batch --repeat 5 --jobs 4 --out output/study`。
+
+## 如何看结果
+
+四版设计各用五个相同种子。在主实验的单层铺球和预留下降路径条件下，基准版平均提起 36.2 颗、途中损失 0 颗、交付 32.4 颗。去掉端挡板，平均途中损失 6.8 颗、交付 20.8 颗。缝宽从 5.4 增至 6.6 mm 后，途中丢失全部提起的小球。以上全是仿真值。
+
+[主表](Experiments/trials.csv) · [对照](Experiments/checks.csv) · [敏感性](Experiments/sensitivity.csv) · [试验方法](Experiments/README.md) · [建模假设与决策](Engineering/README.md)
+
+![实验对照和敏感性](Experiments/comparison.png)
+
+主实验把挡板延伸至铲口。按 CAD 假设退让 3 mm 的额外试验，平均交付 29.6 颗。回放按所选模型显示。加长版平均交付 45.6 颗，但在虚拟箱内以 35° 张开会干涉，试验统一改为 32°。机构运动由程序指定，无法推断真实堵转、卡球率或最优尺寸。
+
+## 原始材料与后续验证
+
+- [原始 README](Documentation/Original.md)、原照片和已有提交均保留。五张新增照片与裁切静音视频在 [Prototype](Prototype/)。
+- 目前没有原始 SolidWorks 文件。四版 [CAD](CAD/README.md) 都是新建的研究模型。尺寸、材料、效率与扭矩未经标定。[图纸](CAD/scoops.pdf) 和 [BOM](CAD/BOM.csv) 用于评审，不可直接投产。
+- 优先补测球径分布、前中后缝宽、带载变形、挡板退距、轴距、开角及电流。分别记录提起、途中掉落、交付和卡球。使用 [实物试验记录模板](Engineering/hardware-log.csv)。
+- 实物制作由本人完成，软件、数字模型、仿真与工程报告由 AI 协助完成。
+- 静态网页可独立打开。求解新实验时请仅在本机运行计算服务。

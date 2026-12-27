@@ -1,0 +1,50 @@
+[
+  {
+    "design": "V1",
+    "n": 5,
+    "meanPickup": 36.2,
+    "sdPickup": 2.588435821108957,
+    "meanLost": 0,
+    "meanDelivered": 32.4,
+    "sdDelivered": 2.1908902300206643,
+    "retention": 1.0,
+    "delivery": 0.8950276243093923,
+    "cycle": 2.64
+  },
+  {
+    "design": "V2",
+    "n": 5,
+    "meanPickup": 36.2,
+    "sdPickup": 2.588435821108957,
+    "meanLost": 0,
+    "meanDelivered": 33.2,
+    "sdDelivered": 1.7888543819998317,
+    "retention": 1.0,
+    "delivery": 0.9171270718232044,
+    "cycle": 2.64
+  },
+  {
+    "design": "V3",
+    "n": 5,
+    "meanPickup": 36.6,
+    "sdPickup": 3.361547262794322,
+    "meanLost": 0,
+    "meanDelivered": 30.4,
+    "sdDelivered": 1.51657508881031,
+    "retention": 1.0,
+    "delivery": 0.8306010928961749,
+    "cycle": 2.64
+  },
+  {
+    "design": "V4",
+    "n": 5,
+    "meanPickup": 50.4,
+    "sdPickup": 2.792848008753788,
+    "meanLost": 0,
+    "meanDelivered": 45.6,
+    "sdDelivered": 2.5099800796022267,
+    "retention": 1.0,
+    "delivery": 0.9047619047619048,
+    "cycle": 2.64
+  }
+]
