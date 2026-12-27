@@ -1,6 +1,7 @@
 import { build } from 'esbuild'
 import {
   readFileSync as read,
+  copyFileSync,
   writeFileSync,
   mkdirSync,
   existsSync,
@@ -19,6 +20,7 @@ function json(file, fallback) {
   return existsSync(file) ? JSON.parse(read(file)) : fallback
 }
 const assets = {
+  preview: json('Website/preview.json', null),
   packed: existsSync('Experiments/runs.json.gz')
     ? read('Experiments/runs.json.gz').toString('base64')
     : '',
@@ -42,21 +44,51 @@ let js = (
 const licenses = ['three', 'lucide', 'inter']
   .map((n) => read('Documentation/Licenses/' + n + '.txt', 'utf8'))
   .join('\n')
-let html =
-  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pellet Gripper · Lixun Lin</title><style>' +
-  read('Website/src/style.css', 'utf8').replace(
-    'FONTDATA',
-    data(
-      'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
-      'font/woff2',
-    ),
-  ) +
-  '</style><body><div id="app"></div><dialog id="media"></dialog><script>const assets=' +
-  JSON.stringify(assets) +
-  ';' +
-  js.replaceAll('</script', '<\\/script') +
-  '</script></body></html><!-- ' +
-  licenses.replaceAll('--', '- -') +
-  ' -->'
-writeFileSync('dist/index.html', html)
-console.log('Offline build:', Math.round(html.length / 1024), 'KB')
+function html(assets) {
+  return (
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Lixun Lin’s servo-driven pellet gripper. Inspect the mechanism, watch the prototype and compare recorded physics trials."><meta name="theme-color" content="#f5f5f7"><title>Pellet Gripper · Lixun Lin</title><style>' +
+    read('Website/src/style.css', 'utf8').replace(
+      'FONTDATA',
+      data(
+        'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+        'font/woff2',
+      ),
+    ) +
+    '</style><body><div id="app"></div><dialog id="media"></dialog><script>const assets=' +
+    JSON.stringify(assets) +
+    ';' +
+    js.replaceAll('</script', '<\\/script') +
+    '</script></body></html><!-- ' +
+    licenses.replaceAll('--', '- -') +
+    ' -->'
+  )
+}
+function emit(path, text) {
+  writeFileSync(path, text)
+  console.log(path, Buffer.byteLength(text), 'bytes')
+}
+// Keep the original self-contained download and also produce a lean site.
+// Classic deferred scripts work when an extracted Pages ZIP is opened via file://.
+emit('dist/index.html', html(assets))
+const dir = 'dist/site/'
+mkdirSync(dir, { recursive: true })
+function copy(src) {
+  const file = src.split('/').pop()
+  copyFileSync(src, dir + file)
+  return file
+}
+const site = {
+  ...assets,
+  movie: copy('Prototype/cycle.mp4'),
+  photos: photos.map((p) => copy(p + '.jpg')),
+  preview: null,
+  packed: '',
+  firstFrame: assets.preview?.[32],
+}
+for (const key of ['packed', 'preview']) {
+  if (!assets[key]) continue
+  const file = key + '.js'
+  site[key + 'File'] = file
+  emit(dir + file, 'assets.' + key + '=' + JSON.stringify(assets[key]) + ';\n')
+}
+emit(dir + 'index.html', html(site))

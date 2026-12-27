@@ -1,24 +1,26 @@
 # Pellet Gripper · Codex 工程交接
 
-> 从 [prototype/grip-lab](https://github.com/Harrylin667/pellet-gripper/tree/prototype/grip-lab) 开始。默认分支 `main` 只有原课程项目。`gh-pages` 只有生成的静态网页。所有源代码改动都从开发分支派生。
+> 从 [design/studio-v1](https://github.com/Harrylin667/pellet-gripper/tree/design/studio-v1) 开始。默认分支 `main` 只有原课程项目。`gh-pages` 只有生成的静态网页。所有源代码改动都从开发分支派生。
 
 这是香港理工大学 ISE2117 的实物夹爪及后续数字工程研究。下一版要解决两个实际问题。第一次访问的面试官能否在手机或电脑上快速看懂实物和证据？工程师能否在干净环境复现结果，并判断哪一处几何改动最值得做实物试验？
 
 ## 1　获得可用的起点
+
+**先看 [Studio 01 设计交接与可复制提示词](DESIGN_PROMPT.md)。** 此分支继承 [原工程版](https://github.com/Harrylin667/pellet-gripper/tree/prototype/grip-lab)，更新了界面、预览、资源加载与回归测试。物理模型和历史实验数据保持原样。
 
 **[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维回放直达](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [中文项目说明](README_CN.md) · [English overview](README.md) · [实物视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf) · [验证记录](Documentation/Progress.md) · [静态展示页 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)
 
 新工作区可用下列命令。已经克隆仓库时先查看 `git status -sb`。若工作区内有未提交修改，另建 worktree，避免覆盖。选择未占用的新分支名。
 
 ```bash
-git clone --branch prototype/grip-lab https://github.com/Harrylin667/pellet-gripper.git
+git clone --branch design/studio-v1 https://github.com/Harrylin667/pellet-gripper.git
 cd pellet-gripper
 git status -sb
 git log -3 --oneline
 git switch -c improvement/gripper-v02
 ```
 
-若当前环境只取到了 `main`，用 `git fetch origin refs/heads/prototype/grip-lab:refs/remotes/origin/prototype/grip-lab`，再用 `git switch -c improvement/gripper-v02 origin/prototype/grip-lab`。不能使用 Git 时可取 [源码 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/prototype/grip-lab.zip)。若无写权限，继续本地改进、测试并交付补丁。避免让用户复制源码或转述聊天内容。
+若当前环境只取到了 `main`，用 `git fetch origin refs/heads/design/studio-v1:refs/remotes/origin/design/studio-v1`，再用 `git switch -c improvement/gripper-v02 origin/design/studio-v1`。不能使用 Git 时可取 [源码 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/design/studio-v1.zip)。若无写权限，继续本地改进、测试并交付补丁。避免让用户复制源码或转述聊天内容。
 
 源码基线为 [2b8c479](https://github.com/Harrylin667/pellet-gripper/commit/2b8c4791e4b8e436cf9c0d5f91588f6db731e4db)，其父提交是原课程版 `e46e04c`。后续维护请从开发分支最新版本继续。每次先记下所用提交、依赖和环境。
 
@@ -62,6 +64,7 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node Tests/browser.cjs
 node Tests/plan.cjs
+node Tests/studio.cjs
 node Tests/local.cjs
 ```
 
@@ -82,9 +85,9 @@ node Tests/local.cjs
 
 ### P0　确保首次打开就能使用
 
-1. 检查 [线上页面](https://harrylin667.github.io/pellet-gripper/) 和 [静态构建](https://github.com/Harrylin667/pellet-gripper/commit/b5e10732b5cd4c117304177ab193dd7b2c9d8513)。Pages 从 `gh-pages` 根目录发布，只有 `index.html` 和 `.nojekyll`。本次 HTML 的 Git blob 为 `0aa22c439600c409b34484c386bd6bf29268b856`。可用 `git hash-object dist/index.html` 比对。部署更新后在未登录的新会话重新验证，记录重定向、状态码、控制台错误和缓存差异。保留离线单文件版。
-2. 在支持和禁用 WebGL 2 的浏览器分别测试。默认三维，缺少 WebGL 2 时自动启用 Canvas 俯视图，也可用 [二维回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab) 强制启用。概览里的球为示意，实验页的俯视和侧视图来自同一条归档轨迹。运行 [二维测试](Tests/plan.cjs)，选择种子 42 并拖到末帧，基准 V1 的提起、途中丢失、交付应为 35、0、32 颗，6.6 mm 大缝对照为 26、26、0 颗。确认视频、语言切换、刷新、手机触摸、导出与浏览器后退可用。记录三维模式下的爆炸图、部件显隐和 GLB 导出。二维版不提供三维专属操作。
-3. 复查缺少 `DecompressionStream` 的设备。解压失败时应保留实拍、主要结论和明确提示。量化手机上首次可操作所需时间和传输量。尝试将线上首屏与较大的回放、视频资源分开加载，保证离线体验。
+1. 检查 [线上页面](https://harrylin667.github.io/pellet-gripper/) 和 [Studio 01 静态构建](https://github.com/Harrylin667/pellet-gripper/commit/fec5eeab70d16eee14531399faded804bbf91dbd)。Pages 从 `gh-pages` 根目录发布。部署时复制 `dist/site/` 内所有文件并保留 `.nojekyll`。可用 `git hash-object dist/site/index.html` 比对入口，并分别核对媒体和归档。更新后用未登录的新会话验证。
+2. 在支持和禁用 WebGL 2 的浏览器分别测试。默认三维，缺少 WebGL 2 时首页使用逐度渲染的开合预览，实验页自动启用 Canvas 俯视图和侧视图，也可用 [二维回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab) 强制启用。概览里的球为示意，实验页的俯视和侧视图来自同一条归档轨迹。运行 [二维测试](Tests/plan.cjs)，选择种子 42 并拖到末帧，基准 V1 的提起、途中丢失、交付应为 35、0、32 颗，6.6 mm 大缝对照为 26、26、0 颗。确认视频、语言切换、刷新、手机触摸、导出与浏览器后退可用。记录三维模式下的爆炸图、部件显隐和 GLB 导出。二维版不提供三维专属操作。
+3. 复查缺少 `DecompressionStream` 的设备。解压失败时应保留实拍、主要结论和明确提示。量化手机上首次可操作所需时间和传输量。线上回放与视频已分开加载，需在弱网和真机上复测。保留单文件离线版。
 
 ### P1　让设计判断能被复核
 

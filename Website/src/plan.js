@@ -1,5 +1,6 @@
 // Canvas plan view for devices without WebGL 2. X goes right, Z goes down.
 // The side strip under a recorded run is X/Y. Neither view solves new contacts.
+import { loadAsset } from './assets.js'
 import { opening, rad } from '../../Engineering/model.mjs'
 
 const palette = [
@@ -142,6 +143,58 @@ export function planViewer(el, t) {
       circle(x - 0.28 * r, y - 0.33 * r, 0.23 * r, '#ffffff7a')
     }
   }
+  // If WebGL is missing, the overview alone can show the same 3D poses from
+  // pre-rendered WebP frames. Forced plan mode and every experiment remain 2D.
+  const useFrames = new URLSearchParams(location.search).get('view') !== 'plan'
+  let previous,
+    pending,
+    failed = false,
+    loading = false
+  function paintPreview(w, h) {
+    const index = Math.min(32, Math.max(0, Math.round(angle)))
+    const src = assets.preview?.[index] || (index === 32 && assets.firstFrame)
+    if (!loading && assets.previewFile) {
+      loading = true
+      loadAsset('preview')
+        .then(() => {
+          dirty = true
+        })
+        .catch(() => {
+          failed = true
+          dirty = true
+        })
+    }
+    if (!src) return false
+    if (previous?.index !== index && !pending) {
+      const img = new Image()
+      pending = true
+      img.onload = () => {
+        previous = { index, img }
+        pending = null
+        dirty = true
+      }
+      img.onerror = () => {
+        failed = true
+        pending = null
+        dirty = true
+      }
+      img.src = src
+    }
+    if (!previous) return false
+    const height = zoom * Math.min(h, w * 0.75)
+    ctx.drawImage(
+      previous.img,
+      (w - (height * 4) / 3) / 2,
+      (h - height) / 2,
+      (height * 4) / 3,
+      height,
+    )
+    canvas.setAttribute(
+      'aria-label',
+      t('Gripper preview in one-degree steps', '夹爪开合预览，每帧一度'),
+    )
+    return true
+  }
   function paint() {
     const w = el.clientWidth,
       h = el.clientHeight
@@ -159,6 +212,7 @@ export function planViewer(el, t) {
     ctx.clearRect(0, 0, w, h)
     const lab = page === 'lab',
       home = page === 'home'
+    if (home && useFrames && !failed && paintPreview(w, h)) return
     const scale =
       zoom *
       Math.min((w - 28) / (lab ? 286 : 145), (h - 85) / (lab ? 205 : 125))
@@ -237,6 +291,9 @@ export function planViewer(el, t) {
   }
   return {
     plan: true,
+    get preview() {
+      return useFrames && !failed && !!(assets.preview || assets.firstFrame)
+    },
     enter(name, p, hide) {
       page = name
       params = p

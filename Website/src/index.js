@@ -29,7 +29,9 @@ import {
   FileDown,
   Video,
   Orbit,
+  CirclePlay,
 } from 'lucide'
+import { loadAsset } from './assets.js'
 import { planViewer } from './plan.js'
 import { viewer } from './viewer.js'
 import {
@@ -77,10 +79,42 @@ function scenario(c) {
   if (c.design === 'wide-gap') return t('6.6 mm slot', '6.6 mm 缝宽')
   return c.design + ' · ' + names()[+c.design.slice(1) - 1]
 }
+let archive = 'idle'
+const presets = ['V1', 'no-guard', 'wide-gap']
+function presetIndex(design) {
+  return runs.findIndex(
+    ({ config: c }) =>
+      c.design === design && c.hz === 4000 && c.seed === r.config.seed,
+  )
+}
+function comparisons() {
+  if (archive !== 'ready')
+    return (
+      '<p role="status">' +
+      (archive === 'limited'
+        ? t(
+            'Only the baseline replay is available. Check the archive files or use a browser with gzip support.',
+            '当前仅可回放基准实验。请检查归档文件或使用支持 gzip 的新版浏览器。',
+          )
+        : t('Loading recorded trials…', '正在载入实验记录…')) +
+      '</p>'
+    )
+  if (presets.some((design) => presetIndex(design) < 0)) return ''
+  return `<div class="presets" role="group" aria-label="${t('Compare the same seed', '同一种子对照')}">${presets
+    .map((design, n) => {
+      const selected = presetIndex(design) === active
+      return `<button data-act="preset:${n}" aria-pressed="${selected}">${t(['Baseline', 'No end guards', 'Wider slot'], ['基准版', '去端挡板', '加宽缝隙'])[n]}</button>`
+    })
+    .join('')}</div>`
+}
 function runOptions() {
   let name = scenario(r.config)
   return (
-    '<div class="options"><select aria-label="Scenario" id="scenario">' +
+    '<div class="options">' +
+    comparisons() +
+    '<div class="selectors"><select aria-label="' +
+    t('Scenario', '场景') +
+    '" id="scenario">' +
     scenarios()
       .map(
         (d, i) =>
@@ -93,7 +127,9 @@ function runOptions() {
           '</option>',
       )
       .join('') +
-    '</select><select aria-label="Seed" id="seed">' +
+    '</select><select aria-label="' +
+    t('Seed', '随机种子') +
+    '" id="seed">' +
     runs
       .map((d, i) =>
         scenario(d.config) === name
@@ -108,7 +144,7 @@ function runOptions() {
           : '',
       )
       .join('') +
-    '</select></div>'
+    '</select></div></div>'
   )
 }
 function changeTrial(i) {
@@ -132,17 +168,26 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'seed') changeTrial(+e.target.value)
 })
 async function unpack() {
-  if (!assets.packed || !window.DecompressionStream) return
-  const bytes = Uint8Array.from(atob(assets.packed), (c) => c.charCodeAt(0))
-  const stream = new Blob([bytes])
-    .stream()
-    .pipeThrough(new DecompressionStream('gzip'))
-  const built = await new Response(stream).json()
-  runs = built.concat(runs.filter((x) => x.config.design === 'custom'))
-  active = Math.max(0, runs.indexOf(r))
+  if (archive !== 'idle') return
+  archive = 'loading'
+  try {
+    if (!window.DecompressionStream) throw Error('Missing gzip support')
+    const packed = await loadAsset('packed')
+    const bytes = Uint8Array.from(atob(packed), (c) => c.charCodeAt(0))
+    const stream = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream('gzip'))
+    const built = await new Response(stream).json()
+    if (!built?.length) throw Error('Empty experiment archive')
+    runs = built.concat(runs.filter((x) => x.config.design === 'custom'))
+    active = Math.max(0, runs.indexOf(r))
+    archive = 'ready'
+  } catch (err) {
+    console.warn('Baseline only', err)
+    archive = 'limited'
+  }
   if (state.page === 'lab') $('.options').outerHTML = runOptions()
 }
-unpack().catch(console.warn)
 const pct = (x) => (x == null ? '—' : (100 * x).toFixed(1) + '%')
 const fmt = (n, d = 1) => n.toFixed(d)
 const partNames = () =>
@@ -213,11 +258,11 @@ const btn = (action, contents, cls = '', title = '') =>
 const photo = (i, label, cls = '') =>
   btn(
     'photo:' + i,
-    `<img alt="${photoNames()[i]}" src="${assets.photos[i]}"><span>${label}${icon(Expand, 15)}</span>`,
+    `<img loading="lazy" decoding="async" alt="${photoNames()[i]}" src="${assets.photos[i]}"><span>${label}${icon(Expand, 15)}</span>`,
     'photo ' + cls,
   )
 const video = () =>
-  btn('movie', icon(Play, 15) + t('Watch test', '实物视频'), 'secondary')
+  btn('movie', t('Watch the test', '观看实测') + icon(CirclePlay, 20), 'watch')
 const download = (file, name) => {
   let a = document.createElement('a')
   a.href = URL.createObjectURL(file)
@@ -250,21 +295,71 @@ try {
 }
 function header() {
   $('header').innerHTML =
-    `<div class="bar">${btn('page:home', `<svg viewBox="0 0 40 40" fill="none" width="36" height="36"><path d="M5 8L17 15V23L5 31V23L11 19L5 16Z M35 8L23 15V23L35 31V23L29 19L35 16Z" fill="currentColor"/><circle cx="20" cy="7" r="4" fill="#fb5b21"/></svg>Lixun Lin`, 'brand')}<nav>${pages.map((p, i) => btn('page:' + p, labels()[i], state.page === p ? 'active' : '')).join('')}</nav><div class="end">${btn('lang', icon(Languages, 17) + t('中文', 'EN'))}<a class="repo" href="https://github.com/Harrylin667/pellet-gripper/tree/prototype/grip-lab" target="_blank" rel="noopener">GitHub ${icon(ArrowUpRight, 16)}</a></div></div>`
+    `<div class="bar">${btn('page:home', `<svg viewBox="0 0 40 40" fill="none" width="36" height="36"><path d="M5 8L17 15V23L5 31V23L11 19L5 16Z M35 8L23 15V23L35 31V23L29 19L35 16Z" fill="currentColor"/><circle cx="20" cy="7" r="4" fill="#fb5b21"/></svg>Lixun Lin`, 'brand')}<nav>${pages.map((p, i) => btn('page:' + p, '<span class="wide">' + labels()[i] + '</span><span class="compact">' + t(['Home', 'Parts', 'Analysis', 'Designs', 'Lab', 'Notes'], ['概览', '装配', '分析', '设计', '实验', '说明'])[i] + '</span>', state.page === p ? 'active' : '', labels()[i])).join('')}</nav><div class="end">${btn('lang', icon(Languages, 17) + t('中文', 'EN'))}<a class="repo" href="https://github.com/Harrylin667/pellet-gripper/tree/design/studio-v1" target="_blank" rel="noopener">GitHub ${icon(ArrowUpRight, 16)}</a></div></div>`
+  const nav = $('nav')
+  nav.setAttribute('aria-label', t('Project pages', '项目导航'))
+  const current = $('nav .active')
+  current.setAttribute('aria-current', 'page')
+  const centerActive = () => {
+    const tab = current.getBoundingClientRect()
+    const frame = nav.getBoundingClientRect()
+    nav.scrollLeft += tab.left - frame.left + (tab.width - frame.width) / 2
+  }
+  centerActive()
   $('footer').innerHTML =
-    `<strong>Lixun Lin</strong><span>PolyU · ISE2117</span><span>${t('Parametric reconstruction', '参数化复原')} / 0.1</span>`
+    `<strong>Lixun Lin</strong><span>PolyU · ISE2117</span><span>${t('Parametric reconstruction', '参数化复原')} · Studio 01</span>`
 }
+
 function home() {
-  return `${tag(t('Robotics  /  ISE2117', '机器人设计  /  ISE2117'))}<h1>${t('Pellet <br>Gripper', '双铲式<br>夹爪')}<em>.</em></h1>
- <p>${t('A servo-driven gripper that scoops up loose pellets and carries them across a divider in one motion.', '用一只舵机带动两片铲斗，收拢散落的小球，越过隔板后释放。')}</p>
- <div class="actions">${btn('page:assembly', v.plan ? t('View assembly', '查看装配') : t('Explore 3D', '探索模型') + icon(ArrowRight), 'primary')}${video()}</div>
- <div class="credit">${t('Industrial & Systems Engineering', '工业及系统工程学系')}<br>${t('The Hong Kong Polytechnic University', '香港理工大学')}</div>`
+  return `<h1>${t('Pellet Gripper', '双铲式夹爪')}</h1>
+  <p>${t('Two scoops, driven by a single servo.', '一只舵机，带动双铲收拢小球。')}</p>
+  <div class="actions">${btn('page:assembly', v.plan ? t('View assembly', '查看装配') : t('Explore in 3D', '探索三维模型'), 'primary')}${video()}</div>`
+}
+
+// A nominal cross-section from the model. The image is a diagram, not a measurement.
+function gapFigure() {
+  const { gap, diameter } = baseline
+  const r = 72,
+    half = (r * gap) / diameter,
+    cy = 153 - Math.sqrt(r * r - half * half)
+  return `<svg class="section-view" viewBox="0 0 500 285" role="img" aria-label="${t('Model at closure, a ' + diameter + ' mm pellet spans a ' + gap + ' mm slot', '模型闭合剖面，直径 ' + diameter + ' mm 的球跨在 ' + gap + ' mm 的缝上')}">
+    <defs>
+      <radialGradient id="bead" cx="31%" cy="23%" r="78%"><stop stop-color="#ffe1aa"/><stop offset=".23" stop-color="#ff9935"/><stop offset=".68" stop-color="#fd5e14"/><stop offset="1" stop-color="#bc330c"/></radialGradient>
+      <linearGradient id="alloy" x2="0" y2="1"><stop stop-color="#9299a4"/><stop offset=".1" stop-color="#636b75"/><stop offset="1" stop-color="#30363f"/></linearGradient>
+    </defs>
+    <circle cx="250" cy="${cy}" r="${r}" fill="url(#bead)"/>
+    <path d="M0 153H${250 - half}v32H0 M500 153H${250 + half}v32H500" fill="url(#alloy)"/>
+    <path d="M${250 - half} 192v38m${2 * half} 0v-38m0 28H${250 - half}" stroke="#717178" stroke-width="1.6" fill="none"/>
+    <g text-anchor="middle" font-size="17" font-weight="570"><text x="250" y="${cy + 6}" fill="#3b1606">Ø ${diameter} mm</text><text x="250" y="250" fill="currentColor">${gap} mm</text></g>
+  </svg>`
 }
 function evidence() {
-  return `<section class="evidence"><div class="result"><div class="big">57<span>${t('pellets', '颗')}</span></div>${tag(t('One physical pickup', '单次实物抓取'))}</div>
- <div class="story"><h3>${t('From CAD to the test rig', '从建模到上机测试')}</h3><p>${t('I designed the jaws in SolidWorks, 3D-printed the parts, assembled the mechanism and tested it on the course rig. The count is one observation, not an average or a record.', '我用 SolidWorks 设计铲斗，完成 3D 打印、机械组装和课程试验。57 颗仅对应一次抓取，不能代表平均值或最高纪录。')}</p></div>
- ${photo(0, t('Open', '张开'))}${photo(1, t('Closed', '闭合'))}</section>
- <section class="block"><h2>${t('Two details that matter', '两个设计细节')}</h2><div class="duo">${photo(3, t('Printed scoops', '铲斗实物'))}<div><h3>01　${t('Leave a narrow gap', '给两片底板留一条缝')}</h3><p>${t('I left the closed slot slightly narrower than a pellet. The aim was to let a pellet ride over the approaching edges without falling through. Tolerance, deflection and wedging still need testing.', '闭合时的缝隙比球径略小，设计意图是给球留出避让空间，减少夹卡，同时避免漏球。公差、受力变形及楔紧风险仍需测试。')}</p><h3>02　${t('Catch sideways motion', '挡住向外滚动的小球')}</h3><p>${t('Raised end guards help contain rolling pellets during transfer. Taller guards may also obstruct entry and add mass.', '端部挡板用来抑制搬运时的飞溅和滚落。加高挡板也可能阻碍进球、增加自重。')}</p>${btn('page:analysis', t('Inspect the gap', '检查缝隙') + icon(ArrowRight), 'text')}</div></div></section>`
+  return `<section class="field">
+    <div class="field-intro">
+      <div><div class="overline">${t('Physical test · PolyU ISE2117', '实物测试 · 香港理工大学 ISE2117')}</div>
+      <h2>${t('57 pellets.<br><span>One pickup.</span>', '一次抓起<span> 57 颗。</span>')}</h2></div>
+      <div><p>${t('I designed the scoops in SolidWorks, 3D-printed the parts and assembled the gripper. On the course rig, the gripper lifted 57 pellets in one trial. The final delivery count was not recorded.', '我用 SolidWorks 设计双铲，完成 3D 打印和夹爪装配。在课程试验台的一次测试中，夹爪提起了 57 颗小球。那次没有记录最终送达的数量。')}</p>
+      ${btn('movie', t('Watch the prototype', '看实物动作') + icon(CirclePlay, 20), 'watch')}</div>
+    </div>
+    <div class="pair">${photo(0, t('Open', '张开'))}${photo(1, t('Closed', '闭合'))}</div>
+  </section>
+  <section class="details">
+    <h2>${t('How the scoops hold on.', '双铲怎样留住小球？')}</h2>
+    <div class="pair">
+      <article>
+        ${gapFigure()}
+        <div class="caption"><h3>${t('A gap by design.', '特意留出的一条缝。')}</h3>
+        <p>${t('I left a slot slightly narrower than a pellet so the edges could close without pinching it or letting it fall through. The dimensions shown are model assumptions. Wedging still needs testing.', '闭合后，缝宽略小于球径，给小球留出避让空间，减少夹卡和漏球。图中尺寸是模型假设，实际卡滞风险还需测试。')}</p>
+        ${btn('page:analysis', t('Adjust the clearance', '调节缝宽') + icon(ChevronRight, 17), 'watch')}</div>
+      </article>
+      <article>
+        ${photo(3, t('Printed scoops', '打印铲斗'))}
+        <div class="caption"><h3>${t('Guards at the edges.', '用挡板减少溅出。')}</h3>
+        <p>${t('The raised edges help keep pellets inside as the gripper moves. In the simulation, remove the end guards and watch where the first pellets roll out.', '抬高的边缘有助于减少搬运时的飞溅和滚落。在仿真里取下端挡板，看看小球最先从哪里滚出去。')}</p>
+        ${btn('page:lab', t('Compare simulations', '对比仿真') + icon(ChevronRight, 17), 'watch')}</div>
+      </article>
+    </div>
+  </section>`
 }
 const getControl = (key, en, cn, min, max, step, unit = 'mm') =>
   `<label>${t(en, cn)}<output id="o-${key}">${state.p[key]} ${unit}</output><input type="range" data-p="${key}" min="${min}" max="${max}" step="${step}" value="${state.p[key]}"></label>`
@@ -335,9 +430,9 @@ function panel() {
     return (
       intro(
         '04 / MuJoCo',
-        t('Contact trial', '接触仿真'),
+        t('Pellet transfer', '小球搬运实验'),
         t(
-          'Choose a condition and seed. Compare the same initial layout across designs.',
+          'Keep the seed fixed to compare designs with the same starting positions.',
           '选择条件和种子，用同一初始球位比较不同设计。',
         ),
       ) +
@@ -358,7 +453,7 @@ function panel() {
 function tools() {
   let lab = state.page === 'lab'
   $('#toolbar').innerHTML =
-    `<div class="badge"><i></i>${v.plan ? t(lab ? '2D replay' : '2D plan', lab ? '二维回放' : '二维俯视') : lab ? t('Physics replay', '仿真回放') : t('3D model', '三维模型')} <b>/</b> ${lab ? '' + (active + 1).toString().padStart(2, '0') : state.variant < 0 ? t('Custom', '自定义') : 'V' + (state.variant + 1)}</div>
+    `<div class="badge"><i></i>${v.plan && v.preview && state.page === 'home' ? t('Rendered preview', '渲染预览') : v.plan ? t(lab ? '2D replay' : '2D plan', lab ? '二维回放' : '二维俯视') : lab ? t('Physics replay', '仿真回放') : t('3D model', '三维模型')} <b>/</b> ${lab ? '' + (active + 1).toString().padStart(2, '0') : state.variant < 0 ? t('Custom', '自定义') : 'V' + (state.variant + 1)}</div>
  <div class="stack">${[
    [Expand, 'full', t('Expand', '全屏')],
    [Plus, 'in', t('Zoom in', '放大')],
@@ -370,8 +465,14 @@ function tools() {
    .join('')}</div>`
   $('#scrub').innerHTML =
     `<div class="transport">${btn('play', icon(state.play ? Pause : Play, 16), 'round', t('Play or pause', '播放或暂停'))}
- <label for="travel">${lab ? t('Time', '时间') : t('Angle', '角度')}</label><input id="travel" type="range" min="0" max="${lab ? r.frames.length - 1 : state.page === 'home' ? 32 : 35}" step="${lab ? 1 : 0.1}" value="${lab ? state.frame : state.angle}"><output id="value"></output></div>
+ <label for="travel">${lab ? t('Time', '时间') : t('Angle', '角度')}</label><input id="travel" type="range" min="0" max="${lab ? r.frames.length - 1 : state.page === 'home' ? 32 : 35}" step="${lab || (v.preview && state.page === 'home') ? 1 : 0.1}" value="${lab ? state.frame : state.angle}"><output id="value"></output></div>
  <div class="views">${['iso', 'front', 'side', 'top', 'bottom'].map((s, i) => btn('view:' + s, t(['Iso', 'Front', 'Side', 'Top', 'Base'], ['轴测', '正面', '侧面', '俯视', '仰视'])[i], s === state.view ? 'chosen' : '')).join('')}</div>`
+  $('#viewport canvas')?.setAttribute(
+    'aria-label',
+    lab
+      ? t('Simulated transfer', '仿真搬运')
+      : t('Interactive gripper model', '可交互夹爪模型'),
+  )
   if (v.plan) {
     $('.views').remove()
     if (state.page === 'assembly') {
@@ -419,7 +520,9 @@ function dynamic() {
     k = evaluate(p, a),
     m = k.margin
   $('#value').textContent =
-    page === 'lab' ? fmt(state.frame * r.dt, 2) + ' s' : fmt(a, 1) + '°'
+    page === 'lab'
+      ? fmt(state.frame * r.dt, 2) + ' s'
+      : fmt(a, v.preview && page === 'home' ? 0 : 1) + '°'
   $('#travel').value = page === 'lab' ? state.frame : a
   for (let e of all('input[type=range]'))
     e.style.setProperty(
@@ -539,6 +642,11 @@ function refresh() {
   const a = state.page
   document.documentElement.lang = t('en', 'zh-CN')
   document.body.dataset.page = a
+  document.title =
+    a === 'home'
+      ? t('Pellet Gripper · Lixun Lin', '双铲式夹爪 · Lixun Lin')
+      : labels()[pages.indexOf(a)] + ' · Pellet Gripper'
+  document.body.classList.toggle('plan-mode', !!v.plan)
   $('#tip').hidden = true
   header()
   $('aside').innerHTML = panel()
@@ -564,6 +672,7 @@ function refresh() {
           evaluate,
         })
   if (a === 'lab') {
+    unpack()
     $('#below').insertAdjacentHTML('beforeend', trialEditor(t, r.config))
     bindTrial(t, (result) => {
       result.config.trial =
@@ -627,8 +736,18 @@ function full() {
   let stage = $('#stage')
   stage.classList.toggle('full')
   let flag = stage.classList.contains('full')
+  v?.fullscreen?.(flag)
+  for (const s of ['header', 'aside', '#below', 'footer']) $(s).inert = flag
   document.body.style.overflow = flag ? 'hidden' : ''
-  $('[data-act="full"]').innerHTML = icon(flag ? Shrink : Expand)
+  const control = $('[data-act="full"]')
+  control.innerHTML = icon(flag ? Shrink : Expand)
+  control.setAttribute(
+    'aria-label',
+    (control.title = flag
+      ? t('Exit full screen', '退出全屏')
+      : t('Expand', '全屏')),
+  )
+  control.focus({ preventScroll: true })
 }
 document.addEventListener('keydown', (e) => {
   if ($('#media').open && selectedPhoto >= 0 && e.key.startsWith('Arrow'))
@@ -660,6 +779,7 @@ document.addEventListener('click', async (e) => {
     case 'lang':
       state.lang = t('zh', 'en')
       refresh()
+      $('[data-act=lang]').focus({ preventScroll: true })
       v?.mark(-1)
       if (state.play) play(true)
       break
@@ -695,6 +815,14 @@ document.addEventListener('click', async (e) => {
         c.classList.toggle('chosen', c.dataset.act === 'view:' + state.view),
       )
       break
+    case 'preset': {
+      const index = presetIndex(presets[i])
+      if (index >= 0) {
+        changeTrial(index)
+        $('[data-act="preset:' + i + '"]').focus({ preventScroll: true })
+      }
+      break
+    }
     case 'replay':
       if (!state.play && state.frame === r.events.pickup) state.frame = 0
       play(!state.play)

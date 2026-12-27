@@ -18,7 +18,7 @@ export function viewer(el, onPart) {
   const pm = new T.PMREMGenerator(renderer),
     env = new RoomEnvironment()
   scene.environment = pm.fromScene(env, 0.03).texture
-  scene.environmentIntensity = 0.78
+  scene.environmentIntensity = 0.72
   env.dispose()
   pm.dispose()
   const canvas = renderer.domElement
@@ -26,7 +26,7 @@ export function viewer(el, onPart) {
   const orbit = new OrbitControls(cam, canvas)
   orbit.minZoom = 0.32
   orbit.maxZoom = 6
-  const key = new T.DirectionalLight(0xfff6e8, 2.17)
+  const key = new T.DirectionalLight(0xfff6e8, 1.92)
   key.position.set(-66, 235, 60)
   key.castShadow = true
   key.shadow.mapSize.set(2048, 2048)
@@ -38,7 +38,7 @@ export function viewer(el, onPart) {
     near: 0.5,
     far: 550,
   })
-  key.shadow.radius = 6
+  key.shadow.radius = 10
   key.shadow.blurSamples = 8
   key.shadow.bias = -0.00012
   key.shadow.normalBias = 0.15
@@ -48,7 +48,7 @@ export function viewer(el, onPart) {
   scene.add(rim)
   const floor = new T.Mesh(
     new T.PlaneGeometry(700, 700),
-    new T.ShadowMaterial({ opacity: 0.105 }),
+    new T.ShadowMaterial({ opacity: 0.083 }),
   )
   floor.rotation.x = -Math.PI / 2
   floor.position.y = -0.1
@@ -98,7 +98,7 @@ export function viewer(el, onPart) {
       mode === 'lab'
         ? Math.max(238, 342 / aspect)
         : mode === 'home'
-          ? Math.max(122, 146 / aspect)
+          ? Math.max(107, 140 / aspect)
           : Math.max(135 + exp * 42, (148 + exp * 10) / aspect)
     Object.assign(cam, {
       top: size / 2,
@@ -117,13 +117,24 @@ export function viewer(el, onPart) {
   orbit.addEventListener('change', () => (dirty = true))
   function fit(view = 'iso') {
     const [x, y, z] = {
-      iso: mode === 'lab' ? [0.33, 0.88, 1] : [0.42, 0.91, 1.24],
+      iso:
+        mode === 'lab'
+          ? [0.33, 0.88, 1]
+          : mode === 'home'
+            ? [0.32, 0.82, 1.34]
+            : [0.42, 0.91, 1.24],
       front: [0, 0, 1],
       top: [0, 1, 0.00001],
       side: [1, 0, 0],
       bottom: [0, -1, 0.0001],
     }[view]
-    orbit.target.set(...(mode === 'lab' ? [70, 36, 40] : [0, 21 + exp * 4, 20]))
+    orbit.target.set(
+      ...(mode === 'lab'
+        ? [70, 36, 40]
+        : mode === 'home'
+          ? [-2, 19, 20]
+          : [0, 21 + exp * 4, 20]),
+    )
     cam.position.set(x, y, z).normalize().multiplyScalar(440).add(orbit.target)
     cam.zoom = 1
     orbit.update()
@@ -255,8 +266,16 @@ export function viewer(el, onPart) {
     floor.visible = explode === 0 && mode !== 'lab'
     dirty = true
   }
+  function fullscreen(enabled) {
+    const interactive = enabled || mode !== 'home'
+    orbit.enableZoom = interactive
+    orbit.touches.ONE = interactive ? T.TOUCH.ROTATE : null
+    canvas.style.touchAction = interactive ? 'none' : 'pan-y'
+  }
   function enter(page, params, hidden) {
     mode = page
+    // A finger or wheel can scroll past the overview. Full screen enables orbit.
+    fullscreen(false)
     tray.visible = page === 'lab'
     hide = hidden
     focus = -1
@@ -271,7 +290,12 @@ export function viewer(el, onPart) {
     fit()
   }
   canvas.addEventListener('pointermove', (e) => {
-    if (e.buttons || mode === 'lab') return
+    if (
+      e.buttons ||
+      mode === 'lab' ||
+      (mode === 'home' && !el.closest('.full'))
+    )
+      return
     const r = canvas.getBoundingClientRect()
     coord.set(
       ((e.clientX - r.x) / r.width) * 2 - 1,
@@ -307,6 +331,7 @@ export function viewer(el, onPart) {
       focus = i
       mark(i)
     },
+    fullscreen,
     capture() {
       dirty = true
       render()
