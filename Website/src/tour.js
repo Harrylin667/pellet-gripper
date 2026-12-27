@@ -87,7 +87,7 @@ export function productTour(t, photoNames, photos) {
     'touchstart',
     (e) => {
       start =
-        e.touches.length === 1 && e.target.closest('figure')
+        e.touches.length === 1 && e.target.closest('figure,button')
           ? e.touches[0]
           : null
     },
@@ -100,13 +100,31 @@ export function productTour(t, photoNames, photos) {
       const dx = e.changedTouches[0].clientX - start.clientX,
         dy = e.changedTouches[0].clientY - start.clientY
       start = null
+      // A browser may suppress the synthesized click immediately after a swipe.
+      // Only handle deliberate, stationary button taps and consume that one click.
+      const button = e.target.closest('button')
+      if (button) {
+        if (
+          e.cancelable &&
+          Math.hypot(dx, dy) <= 10 &&
+          e.touches.length === 0
+        ) {
+          e.preventDefault()
+          button.click()
+        }
+        return
+      }
       if (Math.abs(dx) > 48 && Math.abs(dx) > 1.6 * Math.abs(dy))
         show(current + (dx < 0 ? 1 : -1))
     },
-    { passive: true },
+    { passive: false },
   )
+  dialog.addEventListener('touchcancel', () => {
+    start = null
+  })
   dialog.addEventListener('close', () => {
-    dialog.replaceChildren()
+    start = null
+    if (!dialog.open) dialog.replaceChildren()
   })
   return function open() {
     dialog.innerHTML = `<section class="tour-layout">

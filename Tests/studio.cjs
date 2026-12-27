@@ -20,6 +20,7 @@ const { chromium } = require('playwright')
     const p = await b.newPage({
       viewport: { width: 393, height: 852 },
       reducedMotion: 'reduce',
+      hasTouch: true,
     })
     const errors = [],
       requests = []
@@ -84,6 +85,29 @@ const { chromium } = require('playwright')
       await p.evaluate(() => document.activeElement.dataset.act),
       'inspect',
     )
+    await p.locator('.inspect').tap()
+    const screen = await tour.locator('figure').boundingBox()
+    const session = await p.context().newCDPSession(p)
+    const touch = (type, u) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints:
+          type === 'touchEnd'
+            ? []
+            : [
+                {
+                  x: screen.x + screen.width * u,
+                  y: screen.y + screen.height * 0.52,
+                },
+              ],
+      })
+    await touch('touchStart', 0.82)
+    for (let i = 7; i >= 2; i--) await touch('touchMove', i / 10)
+    await touch('touchEnd')
+    await tour.locator('img[src="IMG_1014.jpg"]').waitFor()
+    await tour.locator('.close').tap()
+    await tour.waitFor({ state: 'hidden', timeout: 3000 })
+    await session.detach()
     await click('full')
     await p.keyboard.press('Escape')
     await click('movie')
