@@ -2,7 +2,7 @@
 
 **Lixun Lin** · ISE2117 · Industrial and Systems Engineering · The Hong Kong Polytechnic University
 
-[简体中文](README_CN.md) · [Engineering handoff](CODEX_HANDOFF.md) · [Offline demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
+**[Live demo](https://harrylin667.github.io/pellet-gripper/) · [2D replay](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [简体中文](README_CN.md) · [Engineering handoff](CODEX_HANDOFF.md) · [Offline demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
 
 <table>
 <tr><td width="50%"><img src="Prototype/pickup.gif" alt="Course rig closing, lifting and releasing a batch of colorful pellets"></td><td width="50%"><strong>57 pellets in one physical pickup.</strong><br><br>I designed the opposing scoops in SolidWorks, fabricated the parts by 3D printing, assembled the end effector and tested it on a course rig. The rail and lift were course equipment. The reported count is a single observation. The footage illustrates the mechanism without independently verifying the count.</td></tr>
@@ -20,7 +20,7 @@ The [original description](Documentation/Original.md) and original photographs r
 
 ## Run the demo
 
-**[Download the demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)**, extract it and open `index.html`. From a source build, open `dist/index.html` in a recent desktop browser with WebGL 2. All assets, including the video, are embedded. No account, package installation or network connection is needed for inspection and recorded playback. Use the Chinese switch in the header.
+**[Download the demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)**, extract it and open `index.html`. From a source build, open `dist/index.html` in a recent browser. WebGL 2 enables the full 3D viewer. Devices without it automatically get a 2D plan view with side elevation in the experiment replay. All assets, including the video, are embedded. No account, package installation or network connection is needed for inspection and recorded playback. Use the Chinese switch in the header.
 
 **From source** · With Node.js 22+ and Python 3 available, run these commands from the project root. The project was tested with Node 24 and Python 3.12 on Linux.
 

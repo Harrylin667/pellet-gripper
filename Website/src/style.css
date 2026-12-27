@@ -1144,3 +1144,11 @@ button:disabled {
 #diagram svg {
   width: 100%;
 }
+
+#viewport.plan,
+#viewport.plan:active {
+  cursor: default;
+}
+#viewport.plan canvas {
+  touch-action: pan-y;
+}

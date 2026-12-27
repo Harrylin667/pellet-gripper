@@ -30,6 +30,7 @@ import {
   Video,
   Orbit,
 } from 'lucide'
+import { planViewer } from './plan.js'
 import { viewer } from './viewer.js'
 import {
   baseline,
@@ -231,19 +232,21 @@ let v,
   explode = 0,
   selectedPhoto = 0
 try {
-  v = viewer($('#viewport'), (i, x, y) => {
-    let tip = $('#tip')
-    tip.hidden = i < 0
-    if (i < 0) return
-    tip.innerHTML = `<strong>0${i + 1} · ${partNames()[i]}</strong><small>${partInfo()[i]}</small>`
-    tip.style.left =
-      Math.max(4, Math.min(x + 15, $('#viewport').clientWidth - 246)) + 'px'
-    tip.style.top = Math.min(y + 15, $('#viewport').clientHeight - 100) + 'px'
-  })
+  if (new URLSearchParams(location.search).get('view') === 'plan')
+    v = planViewer($('#viewport'), t)
+  else
+    v = viewer($('#viewport'), (i, x, y) => {
+      let tip = $('#tip')
+      tip.hidden = i < 0
+      if (i < 0) return
+      tip.innerHTML = `<strong>0${i + 1} · ${partNames()[i]}</strong><small>${partInfo()[i]}</small>`
+      tip.style.left =
+        Math.max(4, Math.min(x + 15, $('#viewport').clientWidth - 246)) + 'px'
+      tip.style.top = Math.min(y + 15, $('#viewport').clientHeight - 100) + 'px'
+    })
 } catch (err) {
   console.warn('3D unavailable', err)
-  $('#viewport').innerHTML =
-    `<img class="fallback" src="${assets.photos[0]}" alt="Prototype"><span>WebGL 2 unavailable · 实物照片</span>`
+  v = planViewer($('#viewport'), t)
 }
 function header() {
   $('header').innerHTML =
@@ -254,7 +257,7 @@ function header() {
 function home() {
   return `${tag(t('Robotics  /  ISE2117', '机器人设计  /  ISE2117'))}<h1>${t('Pellet <br>Gripper', '双铲式<br>夹爪')}<em>.</em></h1>
  <p>${t('A servo-driven gripper that scoops up loose pellets and carries them across a divider in one motion.', '用一只舵机带动两片铲斗，收拢散落的小球，越过隔板后释放。')}</p>
- <div class="actions">${btn('page:assembly', t('Explore 3D', '探索模型') + icon(ArrowRight), 'primary')}${video()}</div>
+ <div class="actions">${btn('page:assembly', v.plan ? t('View assembly', '查看装配') : t('Explore 3D', '探索模型') + icon(ArrowRight), 'primary')}${video()}</div>
  <div class="credit">${t('Industrial & Systems Engineering', '工业及系统工程学系')}<br>${t('The Hong Kong Polytechnic University', '香港理工大学')}</div>`
 }
 function evidence() {
@@ -355,7 +358,7 @@ function panel() {
 function tools() {
   let lab = state.page === 'lab'
   $('#toolbar').innerHTML =
-    `<div class="badge"><i></i>${lab ? t('Physics replay', '仿真回放') : t('3D model', '三维模型')} <b>/</b> ${lab ? '' + (active + 1).toString().padStart(2, '0') : state.variant < 0 ? t('Custom', '自定义') : 'V' + (state.variant + 1)}</div>
+    `<div class="badge"><i></i>${v.plan ? t(lab ? '2D replay' : '2D plan', lab ? '二维回放' : '二维俯视') : lab ? t('Physics replay', '仿真回放') : t('3D model', '三维模型')} <b>/</b> ${lab ? '' + (active + 1).toString().padStart(2, '0') : state.variant < 0 ? t('Custom', '自定义') : 'V' + (state.variant + 1)}</div>
  <div class="stack">${[
    [Expand, 'full', t('Expand', '全屏')],
    [Plus, 'in', t('Zoom in', '放大')],
@@ -369,9 +372,17 @@ function tools() {
     `<div class="transport">${btn('play', icon(state.play ? Pause : Play, 16), 'round', t('Play or pause', '播放或暂停'))}
  <label for="travel">${lab ? t('Time', '时间') : t('Angle', '角度')}</label><input id="travel" type="range" min="0" max="${lab ? r.frames.length - 1 : state.page === 'home' ? 32 : 35}" step="${lab ? 1 : 0.1}" value="${lab ? state.frame : state.angle}"><output id="value"></output></div>
  <div class="views">${['iso', 'front', 'side', 'top', 'bottom'].map((s, i) => btn('view:' + s, t(['Iso', 'Front', 'Side', 'Top', 'Base'], ['轴测', '正面', '侧面', '俯视', '仰视'])[i], s === state.view ? 'chosen' : '')).join('')}</div>`
-  if (!v) {
-    $('#toolbar').hidden = true
-    $('#scrub').hidden = true
+  if (v.plan) {
+    $('.views').remove()
+    if (state.page === 'assembly') {
+      $('[data-act="glb"]').parentElement.innerHTML =
+        '<p>' +
+        t(
+          '2D plan view. For orbit, exploded views and GLB export, open in a WebGL 2 browser.',
+          '二维俯视模式。旋转、爆炸图和 GLB 导出需使用支持 WebGL 2 的浏览器。',
+        ) +
+        '</p>'
+    }
   }
 }
 function metrics(list) {
@@ -435,7 +446,8 @@ function dynamic() {
       )[Object.values(e).findIndex((n) => f <= n)] +
       ' · ' +
       fmt(r.frames[f].angle) +
-      '°'
+      '°' +
+      (v.plan ? '   /   Y ' + fmt(r.frames[f].y) + ' mm' : '')
     $('#counts').innerHTML = metrics([
       [t('Lifted', '提起'), f >= e.pickup ? res.pickup : '—'],
       [t('Lost in transit', '途中掉落'), f >= e.arrive ? res.lost : '—'],
@@ -778,7 +790,10 @@ document.addEventListener('input', (e) => {
       state.variant = -1
       all('.choices button').forEach((el) => el.classList.remove('chosen'))
       $('.badge').innerHTML =
-        '<i></i>' + t('3D model / Custom', '三维模型 / 自定义')
+        '<i></i>' +
+        (v.plan
+          ? t('2D plan / Custom', '二维俯视 / 自定义')
+          : t('3D model / Custom', '三维模型 / 自定义'))
       v?.model(state.p)
     }
   } else return

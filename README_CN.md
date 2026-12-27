@@ -2,7 +2,7 @@
 
 Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
-[English](README.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
+**[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维实验回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [English](README.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
 
 ![实物开合、提起、搬运和释放](Prototype/pickup.gif)
 
@@ -16,7 +16,7 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 ## 最快体验
 
-1. [下载离线演示 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)，解压后双击 `index.html`，用支持 WebGL 2 的桌面浏览器打开。顶部点「中文」。移动端若只显示文件预览，改用浏览器打开。
+1. [下载离线演示 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)，解压后双击 `index.html`，用新版浏览器打开，顶部点「中文」。支持 WebGL 2 的设备可使用三维交互，其他设备自动显示二维俯视图，实验回放还提供侧视图。移动端若只显示文件预览，改用浏览器打开。
 2. 「概览」先看实物视频，再拖动角度滑块。这里只展示 V1 合拢轨迹的部分球，反向拖动相当于倒放。「模拟实验」才是完整时间序列。
 3. 「机械装配」从下方看齿轮，再切换爆炸图。鼠标左键旋转、滚轮缩放、右键平移。可隐藏组件，导出 GLB 和 PNG。
 4. 「工程分析」将球径设为 6 mm，缝宽从 5.4 调到 5.8 mm，观察最坏情况下的防漏余量如何变成负值。正余量也不能排除楔紧。

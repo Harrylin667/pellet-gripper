@@ -6,7 +6,7 @@
 
 ## 1　获得可用的起点
 
-[中文项目说明](README_CN.md) · [English overview](README.md) · [实物视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf) · [验证记录](Documentation/Progress.md) · [静态展示页 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)
+**[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维回放直达](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [中文项目说明](README_CN.md) · [English overview](README.md) · [实物视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf) · [验证记录](Documentation/Progress.md) · [静态展示页 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)
 
 新工作区可用下列命令。已经克隆仓库时先查看 `git status -sb`。若工作区内有未提交修改，另建 worktree，避免覆盖。选择未占用的新分支名。
 
@@ -61,6 +61,7 @@ python -B Experiments/run.py --design V1 --seed 42 --out output/validation
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node Tests/browser.cjs
+node Tests/plan.cjs
 node Tests/local.cjs
 ```
 
@@ -72,18 +73,18 @@ node Tests/local.cjs
 |---|---|
 | 几何与装配 | [CAD](CAD/README.md) 内有参数化铲斗源文件、STEP、STL、GLB、[BOM](CAD/BOM.csv) 与 [图纸](CAD/scoops.pdf)。完整驱动是 Three.js 示意装配。运行 CAD 生成器用独立环境，先在副本上生成 |
 | 运动学与力 | [公式及单位](Engineering/README.md)、[计算模块](Engineering/model.mjs)。Y 向上，Z 向前，长度 mm。转轴在 x = ±10。展示角用度，虚功导数用弧度。横向力不等于可提升重量 |
-| 3D 与双语页面 | [mechanism.js](Website/src/mechanism.js) 生成零件，[viewer.js](Website/src/viewer.js) 管相机和回放，[index.js](Website/src/index.js) 管状态，[sections.js](Website/src/sections.js) 管内容，[trial.js](Website/src/trial.js) 管新实验。构建入口 [build.mjs](Website/build.mjs) |
+| 3D 与双语页面 | [mechanism.js](Website/src/mechanism.js) 生成零件，[viewer.js](Website/src/viewer.js) 管三维相机和回放，[plan.js](Website/src/plan.js) 管无需 WebGL 的二维回放，[index.js](Website/src/index.js) 管状态，[sections.js](Website/src/sections.js) 管内容，[trial.js](Website/src/trial.js) 管新实验。构建入口 [build.mjs](Website/build.mjs) |
 | 求解与计数 | [实验方法](Experiments/README.md)、[run.py](Experiments/run.py)、[serve.py](Experiments/serve.py)。球体自由运动，夹爪按给定轨迹运动。P 为提起 ID，A 为 P 中抵达的 ID，D 为 A 中交付的 ID。途中损失 P−A，合并交付比例 ΣD/ΣP |
 | 批量实验 | [主实验](Experiments/trials.csv) 20 次、[对照与步长](Experiments/checks.csv) 11 次、[敏感性](Experiments/sensitivity.csv) 32 次。共 63 次，不能说成 63 个独立样本。`record.py` 会重算并覆盖 `runs.json.gz`，只在副本中实验。新输出放在 `output/` |
 | 工程报告 | [报告生成脚本](Documentation/make_report.py) 依赖 ReportLab、Pillow 和 Inter 字体。修改结论时同步更新 README、网页、图表和报告，并逐页检查 PDF |
 
 ## 5　下一轮开发顺序与验收
 
-### P0　先解决用户打不开的问题
+### P0　确保首次打开就能使用
 
-1. 核实仓库 Pages 设置、部署记录与公开 URL。`gh-pages` 的根目录已有 `index.html` 和 `.nojekyll`。[静态版本](https://github.com/Harrylin667/pellet-gripper/tree/gh-pages) 对应的文件 Git blob 为 `510659115d4520d43e215304b4e2445115e9b7e4`。分支存在不能证明网站已上线。若部署未启用，检查 Settings → Pages → Deploy from a branch → gh-pages → / (root)。保留 `main`。
-2. 用未登录的新会话实际访问站点，确认不是 404、登录页或 HTML 源码。检查 WebGL、素材、视频、中文切换、`#lab` 深链、刷新、移动端和下载。若仍不能访问，给出精确阻塞原因、GitHub 分支和可下载的离线 ZIP。不要把未验证的 URL 当作可用成品。
-3. 增加无需 WebGL 的可读模式。禁用 WebGL 2 和 gzip 解压能力分别测试。实拍、结论和限制仍应可见。不可用的 3D 操作应解释原因，避免按钮无响应。测量首屏开销，尝试延迟加载实验档案和视频，同时保留单文件离线版。
+1. 检查 [线上页面](https://harrylin667.github.io/pellet-gripper/) 和 [静态构建](https://github.com/Harrylin667/pellet-gripper/commit/b5e10732b5cd4c117304177ab193dd7b2c9d8513)。Pages 从 `gh-pages` 根目录发布，只有 `index.html` 和 `.nojekyll`。本次 HTML 的 Git blob 为 `0aa22c439600c409b34484c386bd6bf29268b856`。可用 `git hash-object dist/index.html` 比对。部署更新后在未登录的新会话重新验证，记录重定向、状态码、控制台错误和缓存差异。保留离线单文件版。
+2. 在支持和禁用 WebGL 2 的浏览器分别测试。默认三维，缺少 WebGL 2 时自动启用 Canvas 俯视图，也可用 [二维回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab) 强制启用。概览里的球为示意，实验页的俯视和侧视图来自同一条归档轨迹。运行 [二维测试](Tests/plan.cjs)，选择种子 42 并拖到末帧，基准 V1 的提起、途中丢失、交付应为 35、0、32 颗，6.6 mm 大缝对照为 26、26、0 颗。确认视频、语言切换、刷新、手机触摸、导出与浏览器后退可用。记录三维模式下的爆炸图、部件显隐和 GLB 导出。二维版不提供三维专属操作。
+3. 复查缺少 `DecompressionStream` 的设备。解压失败时应保留实拍、主要结论和明确提示。量化手机上首次可操作所需时间和传输量。尝试将线上首屏与较大的回放、视频资源分开加载，保证离线体验。
 
 ### P1　让设计判断能被复核
 
