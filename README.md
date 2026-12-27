@@ -2,7 +2,7 @@
 
 **Lixun Lin** · ISE2117 · Industrial and Systems Engineering · The Hong Kong Polytechnic University
 
-[简体中文](README_CN.md) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
+[简体中文](README_CN.md) · [Engineering handoff](CODEX_HANDOFF.md) · [Offline demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
 
 <table>
 <tr><td width="50%"><img src="Prototype/pickup.gif" alt="Course rig closing, lifting and releasing a batch of colorful pellets"></td><td width="50%"><strong>57 pellets in one physical pickup.</strong><br><br>I designed the opposing scoops in SolidWorks, fabricated the parts by 3D printing, assembled the end effector and tested it on a course rig. The rail and lift were course equipment. The reported count is a single observation. The footage illustrates the mechanism without independently verifying the count.</td></tr>
@@ -20,7 +20,7 @@ The [original description](Documentation/Original.md) and original photographs r
 
 ## Run the demo
 
-**[Download the standalone demo](https://github.com/Harrylin667/pellet-gripper/raw/refs/heads/gh-pages/index.html)** or build from source. Open `dist/index.html` directly in a recent desktop browser with WebGL 2. All assets, including the video, are embedded. No account, package installation or network connection is needed for inspection and recorded playback. Use the Chinese switch in the header.
+**[Download the demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)**, extract it and open `index.html`. From a source build, open `dist/index.html` in a recent desktop browser with WebGL 2. All assets, including the video, are embedded. No account, package installation or network connection is needed for inspection and recorded playback. Use the Chinese switch in the header.
 
 **From source** · With Node.js 22+ and Python 3 available, run these commands from the project root. The project was tested with Node 24 and Python 3.12 on Linux.
 
@@ -44,7 +44,7 @@ Open [the local viewer](http://127.0.0.1:4173/). The static build consists of on
 
 ### Run new contact simulations
 
-Use Python 3.12 in an isolated environment. The release package includes the web build. A fresh source checkout needs `npm ci` and `npm run build` first.
+Use Python 3.12 in an isolated environment. The demo ZIP contains only the static viewer. A fresh source checkout needs `npm ci` and `npm run build` first.
 
 ```sh
 python -m venv .venv
@@ -78,6 +78,8 @@ All dimensions are **assumed**, including diameter 6 mm, slot 5.4 mm, end guards
 V4 sweeps through more of the initial layer, but it intersects the virtual wall at the 35° inspection stop. Trials use 32°. A practical next step is to measure the actual travel envelope and jaw current before increasing length. The uncalibrated model prescribes jaw motion through one pre-cleared layer. It does not reproduce a deep bed, gear compliance, stalls or jamming. Refining the step size changed one reference count by one pellet. Avoid ranking designs on small differences.
 
 ## Engineering map
+
+Use [the handoff](CODEX_HANDOFF.md) to reproduce the baseline. `python3 Tests/audit_archive.py` checks all 63 trajectories and counts against the CSV files with the Python standard library.
 
 | Folder | Contents |
 |---|---|

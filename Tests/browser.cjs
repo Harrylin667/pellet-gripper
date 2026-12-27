@@ -59,7 +59,11 @@ const fs = require('node:fs/promises')
     )
     await p.locator('canvas').waitFor()
     await click('movie')
-    await p.waitForTimeout(1000)
+    // Wait for actual playback, including on slow software-rendered browsers.
+    await p.waitForFunction(() => {
+      const media = document.querySelector('video')
+      return media && (media.error || (media.videoWidth > 0 && media.currentTime > 0))
+    })
     const video = await p
       .locator('video')
       .evaluate((v) => [
@@ -69,6 +73,8 @@ const fs = require('node:fs/promises')
         v.error?.message,
       ])
     console.log('Video', video)
+    assert.equal(video[3], undefined, video[3])
+    assert.ok(video[0] > 0 && video[2] > 0, 'Video did not play')
     await click('close')
     await click('photo:0')
     await click('next')
@@ -162,7 +168,6 @@ const fs = require('node:fs/promises')
       }
     }
     assert.deepEqual(errors, [])
-    assert.ok(video[0] > 0 && video[2] > 0, 'Video did not play')
     console.log(
       'PASS · offline video, 3D, bilingual and 36 responsive page checks',
     )

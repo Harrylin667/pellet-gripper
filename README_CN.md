@@ -2,7 +2,7 @@
 
 Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
-[English](README.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
+[English](README.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
 
 ![实物开合、提起、搬运和释放](Prototype/pickup.gif)
 
@@ -16,13 +16,15 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 ## 最快体验
 
-1. [下载独立展示页](https://github.com/Harrylin667/pellet-gripper/raw/refs/heads/gh-pages/index.html)，双击下载的 HTML，用支持 WebGL 2 的桌面浏览器打开。顶部点「中文」。移动端若只显示文件预览，改用浏览器打开。
+1. [下载离线演示 ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip)，解压后双击 `index.html`，用支持 WebGL 2 的桌面浏览器打开。顶部点「中文」。移动端若只显示文件预览，改用浏览器打开。
 2. 「概览」先看实物视频，再拖动角度滑块。这里只展示 V1 合拢轨迹的部分球，反向拖动相当于倒放。「模拟实验」才是完整时间序列。
 3. 「机械装配」从下方看齿轮，再切换爆炸图。鼠标左键旋转、滚轮缩放、右键平移。可隐藏组件，导出 GLB 和 PNG。
 4. 「工程分析」将球径设为 6 mm，缝宽从 5.4 调到 5.8 mm，观察最坏情况下的防漏余量如何变成负值。正余量也不能排除楔紧。
 5. 「设计对比」依次查看加高挡板、加宽和加长三版未实物验证的方案。「模拟实验」固定种子 42，比对基准、无端挡板和 6.6 mm 缝宽。下方可导出对照数据和当前回放。
 
 ## 重新运行
+
+开发请从 `prototype/grip-lab` 分支开始。离线演示 ZIP 仅含展示页。用 `python3 Tests/audit_archive.py` 即可核验 63 条仿真记录与原始表格是否一致。
 
 若从源码重建，可用 Node.js 22 以上版本执行 `npm ci`、`npm test`、`npm run build`。要运行静态服务，执行 `npm start`，访问 [本机展示页](http://127.0.0.1:4173/)。
 
