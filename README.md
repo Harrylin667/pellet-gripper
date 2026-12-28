@@ -4,6 +4,16 @@
 
 **[Live demo](https://harrylin667.github.io/pellet-gripper/) · [2D replay](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [简体中文](README_CN.md) · [Studio 01 design brief](DESIGN_PROMPT.md) · [Engineering handoff](CODEX_HANDOFF.md) · [Offline demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
 
+## Modular V2.2 · Which fingers fit the load?
+
+**[Try an 8 g cylinder](https://harrylin667.github.io/pellet-gripper/#modular/groove/cylinder/20/0.15/8g)** · [Download 972 simulations · CSV](https://harrylin667.github.io/pellet-gripper/payload.csv) · [Slow lift study](Experiments/Modular/slow_lift.md) · [Reproduce the study](Experiments/Modular/)
+
+[![Interactive mass comparison at 20 mm diameter and friction coefficient 0.15](Documentation/Payload-en.jpg)](https://harrylin667.github.io/pellet-gripper/#modular/groove/cylinder/20/0.15/8g)
+
+For a **20 mm cylinder at μ = 0.15**, all three pairs delivered 6 g from all three starts. Only the original V did so at 8 g. None delivered 10 g. Switch masses to compare the same instant, or try the other friction setting. All outcomes come from MuJoCo. Real payload limits remain unknown.
+
+Use **Find fingers by weight** and enter a measured mass. For 7.4 g the table highlights 6 and 8 g and lists jaws that passed every selected start at both weights. No simulation is interpolated. Select **Both μ** to include two friction settings. An amber question mark flags numerical uncertainty. Of 972 new conditions, 32 require review, including 11 with 4 kHz contact errors large enough to withhold playback. The raw data remains available.
+
 ## Modular V2.1 · Picking up smaller parts
 
 **[Try the gripper](https://harrylin667.github.io/pellet-gripper/#modular)** · [2D fallback](https://harrylin667.github.io/pellet-gripper/?view=plan#modular) · [Workshop ZIP](https://harrylin667.github.io/pellet-gripper/workshop.zip) · [CAD and drawings](CAD/Modular/) · [Simulation data](Experiments/Modular/)
@@ -16,9 +26,9 @@
 2. Try the [20 mm cylinder at μ = 0.15](https://harrylin667.github.io/pellet-gripper/#modular/groove/cylinder/20/0.15). Only the original groove delivers it from all three starting positions. These comparisons cover a fixed set of assumptions. The six centred 16 mm cases also informed the design.
 3. In **Assembly check**, set the remaining opening to 0.55° per jaw. Even Mini V misses a centred 16 mm cylinder. Check backlash and real stop angles before fabrication. The new stem leaves a 1.2 mm wall beside the counterbore and requires 0.8 mm more room on each side. Strength and fit remain unverified.
 
-The viewer offers 162 MuJoCo replays with a 36 mm lift, 96 mm transfer and assumed drive limit of 0.024 N·m. Five flat-finger cases need numerical review. No physical trials of the interchangeable fingers have been recorded. Use the [nine printable parts](CAD/Modular/specimens/) and [alignment sheets](https://harrylin667.github.io/pellet-gripper/alignment.pdf) to plan a trial. **Bench log** stores actual observations only in the current tab. Export its CSV before reloading.
+The original Auto setting retains 162 MuJoCo replays with a 36 mm lift, 96 mm transfer and assumed drive limit of 0.024 N·m. Five flat-finger cases need numerical review. No physical trials of the interchangeable fingers have been recorded. Use the [nine printable parts](CAD/Modular/specimens/) and [alignment sheets](https://harrylin667.github.io/pellet-gripper/alignment.pdf) to plan a trial. **Bench log** stores actual observations only in the current tab. Export its CSV before reloading.
 
-On `feature/modular-v2`, run `npm test` and `npm run build`. With Playwright Chromium installed, `node Tests/modular.cjs` checks both viewer modes. [Reproduce the physics runs](Experiments/Modular/README.md#reproduce).
+On `feature/modular-v2`, run `npm test` and `npm run build`. With Playwright Chromium installed, `node Tests/modular.cjs` checks both viewer modes. Run `node Tests/payload.cjs` for the mass controls and downloads. [Reproduce the physics runs](Experiments/Modular/README.md#reproduce).
 
 ## Physical scoop prototype
 

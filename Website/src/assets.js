@@ -17,5 +17,9 @@ export function loadAsset(key) {
       }),
     )
   }
-  return pending.get(key)
+  return pending.get(key).catch((error) => {
+    // A failed optional download must be retryable without reloading bench notes.
+    pending.delete(key)
+    throw error
+  })
 }

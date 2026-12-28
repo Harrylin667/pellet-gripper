@@ -31,6 +31,7 @@ import {
   Orbit,
   CirclePlay,
 } from 'lucide'
+import { parseTrial } from './payload.js'
 import { modularLab } from './modular.js'
 import { productTour, tourButton } from './tour.js'
 import { loadAsset } from './assets.js'
@@ -251,7 +252,7 @@ const labels = () =>
   t(
     [
       'Overview',
-      'Modular V2.1',
+      'Modular V2.2',
       'Assembly',
       'Analysis',
       'Designs',
@@ -260,7 +261,7 @@ const labels = () =>
     ],
     [
       '概览',
-      '模块 V2.1',
+      '模块 V2.2',
       '机械装配',
       '工程分析',
       '设计对比',
@@ -332,32 +333,52 @@ try {
   v = planViewer($('#viewport'), t)
 }
 let lab2,
-  moduleError = false
+  moduleError = false,
+  modulePending = false,
+  routeId = 0
 async function openModular() {
-  if (!lab2) {
+  const id = ++routeId
+  const { grams } = parseTrial(location.hash)
+  moduleError = false
+  modulePending = !assets.modular || (grams && !assets['payload' + grams])
+  if (modulePending) {
     refresh()
     try {
-      await loadAsset('modular')
+      await Promise.all([
+        loadAsset('modular'),
+        grams && loadAsset('payload' + grams),
+      ])
     } catch {
-      moduleError = true
-      if (state.page === 'modular') refresh()
+      if (id === routeId && state.page === 'modular') {
+        modulePending = false
+        moduleError = true
+        refresh()
+      }
       return
     }
-    if (state.page !== 'modular') return
-    lab2 ??= modularLab({ v, t, btn, icon, download, baseline })
+    if (id !== routeId || state.page !== 'modular') return
+    modulePending = false
   }
+  lab2 ??= modularLab({ v, t, btn, icon, download, baseline })
   lab2.enter()
   refresh()
 }
 function modularPlaceholder() {
   const message = moduleError
     ? t(
-        'Check your connection or extract the entire offline ZIP, then refresh.',
-        '请检查网络，或完整解压离线 ZIP 后刷新页面。',
+        'Check your connection or extract the complete offline ZIP.',
+        '请检查网络，或完整解压离线 ZIP 后重试。',
       )
     : t('Loading the grasp experiments…', '正在加载夹持实验…')
   $('aside').innerHTML =
     `<h1>${t('Modular gripper', '模块化夹爪')}</h1><p role="status">${message}</p>`
+  if (moduleError) {
+    const retry = document.createElement('button')
+    retry.className = 'load-jump'
+    retry.textContent = t('Retry', '重试')
+    retry.onclick = openModular
+    $('aside').append(retry)
+  }
   for (const s of ['#below', '#toolbar', '#scrub']) $(s).replaceChildren()
   $('#viewport').style.visibility = 'hidden'
 }
@@ -381,7 +402,7 @@ function header() {
 function home() {
   return `<h1>${t('Pellet Gripper', '双铲式夹爪')}</h1>
   <p>${t('Two scoops, driven by a single servo.', '一只舵机，带动双铲收拢小球。')}</p>
-  <div class="actions">${btn('page:modular', t('Try modular V2.1', '体验模块 V2.1'), 'primary')}${video()}</div>`
+  <div class="actions">${btn('page:modular', t('Try modular V2.2', '体验模块 V2.2'), 'primary')}${video()}</div>`
 }
 
 // A nominal cross-section from the model. The image is a diagram, not a measurement.
@@ -476,8 +497,8 @@ function panel() {
         '03 / ' + t('Proposals', '未验证方案'),
         t('Design study', '设计比较'),
         t(
-          'V1 models the original scoop. V2–V4 here are scoop variants. For swappable fingers, open Modular V2.1.',
-          '这里的 V1–V4 都是双铲方案。可换夹指请见「模块 V2.1」。',
+          'V1 models the original scoop. V2–V4 here are scoop variants. For swappable fingers, open Modular V2.2.',
+          '这里的 V1–V4 都是双铲方案。可换夹指请见「模块 V2.2」。',
         ),
       ) +
       `<div class="choices">${names()
@@ -789,7 +810,7 @@ function refresh() {
   header()
   $('#viewport').style.visibility = ''
   if (a === 'modular') {
-    if (!lab2) return modularPlaceholder()
+    if (!lab2 || modulePending || moduleError) return modularPlaceholder()
     lab2.refresh()
     return
   }

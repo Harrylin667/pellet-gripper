@@ -1,5 +1,34 @@
 # Modular gripper · Single-part grasp study
 
+## V2.2 · Varying payload independently of size
+
+[8 g cylinder](https://harrylin667.github.io/pellet-gripper/#modular/groove/cylinder/20/0.15/8g) · [All 972 cases as CSV](https://harrylin667.github.io/pellet-gripper/payload.csv) · [Generator](payload.py) · [Independent checks](test_payload.py) · [Lift speed comparison](slow_lift.md)
+
+**Simulation only.** Hold the geometry fixed and change the mass of the free body. MuJoCo scales its moments of inertia for a homogeneous solid. The same external shape with a hollow shell or eccentric ballast could behave differently. No material, friction measurement or physical load rating is implied. The original density-dependent V2.1 comparison stays available under **Auto**.
+
+Each mass has 162 cases, with one 4 kHz run and an 8 kHz check per case. Each finger column counts confirmed deliveries from 54 conditions covering three shapes, three sizes, three X starts and two friction settings. The last three columns partition all 162 outcomes. Click a mass to inspect its JSON archive.
+
+| Mass | Flat | Original V | Mini V | Delivered | Did not deliver | Review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [4 g](payload-4.json) | 23 | 42 | 54 | 119 | 40 | 3 |
+| [6 g](payload-6.json) | 19 | 42 | 54 | 115 | 45 | 2 |
+| [8 g](payload-8.json) | 13 | 28 | 27 | 68 | 86 | 8 |
+| [10 g](payload-10.json) | 9 | 21 | 26 | 56 | 98 | 8 |
+| [12 g](payload-12.json) | 9 | 21 | 26 | 56 | 102 | 4 |
+| [16 g](payload-16.json) | 6 | 21 | 26 | 53 | 102 | 7 |
+
+**Choosing a first bench test.** Mini V delivered all 54 simulated combinations at each of 4 and 6 g. At 8 g and μ = 0.15, only the original V delivered the Ø20 mm cylinder at all three offsets. Selecting μ = 0.65 restores all three pairs in that case. Since the drive and prescribed motion are unchanged, these contrasts isolate assumed friction or mass at a fixed geometry. Changing shape can also change the distribution of inertia.
+
+The lookup uses only the exact mass, or both neighbouring masses for an intermediate input. A finger is listed only if it delivered at every selected start and friction setting at every highlighted weight. This is a short list for testing. It gives no guarantee between points or beyond 4–16 g. **Both μ** changes only the comparison table. Playback keeps the chosen friction and X offset.
+
+### Numerical review
+
+The original V2.1 screen is unchanged. Of 972 added cases, 467 delivered, 473 did not and 32 require review. Fourteen changed checkpoint label between rates, 28 exceeded the 0.25 mm overlap threshold and ten met both criteria. In 11 cases the 4 kHz trace itself exceeded the threshold. For these the UI shows only the initial pose and omits unreliable distances. Extreme displacement in the raw files can be a numerical artefact. Retain the review column when analysing exports.
+
+The [additional check](refine.py) repeated just those 32 cases at 12 and 16 kHz. In the [diagnostic CSV](refinement.csv), overlap and lift fields are millimetres. Sixteen cases passed both the label and overlap checks at these two finer steps. Thirteen agreed on the label but exceeded the overlap limit. The remaining three disagreed and also exceeded that limit. All 32 remain flagged in the original 4/8 kHz table. These diagnostics do not establish convergence.
+
+The [slower lift study](slow_lift.md) separately tests the original density-based 8.0425 g cylinder. The same nine of twelve combinations delivered at both speeds. Those trials are outside the 972 fixed-mass cases.
+
 ## V2.1 · Extending the range to 16 mm
 
 [Live viewer](https://harrylin667.github.io/pellet-gripper/#modular) · [Profile screen](screen.csv) · [Additional trajectories](extension.json) · [Step comparisons](extension.csv) · [CAD](../../CAD/Modular/mini/) · [Bench procedure](../../CAD/Modular/bench/)
@@ -45,8 +74,13 @@ python Experiments/Modular/simulate.py --jobs 4
 python Experiments/Modular/sensitivity.py --jobs 4
 python Experiments/Modular/screen.py
 python Experiments/Modular/extension.py --jobs 4
+python Experiments/Modular/payload.py --jobs 4
+python Experiments/Modular/refine.py --jobs 4
+python Experiments/Modular/slow_lift.py --jobs 2
 python -m unittest discover -s Experiments/Modular -v
 ```
+
+To regenerate only V2.2, run the last three generators above, keeping the V2.1 archives. Run `npm run build` to export `dist/site/payload.csv` and the replay scripts. Each fixed-mass JSON contains 162 reference runs with the 8 kHz result, peak overlap and final error inside `check`.
 
 The [extension tests](test_extension.py) cover the expanded grid, profile, offsets and selected reruns. The [baseline tests](test_modular.py) check closed collision surfaces in world coordinates, the free payload and single actuator, mass and trajectory fields, placement checks, the sensitivity table and four live simulations. Contact trajectories may vary across platforms. For another rate, use e.g. `python Experiments/Modular/simulate.py --hz 8000 --out check.json`.
 

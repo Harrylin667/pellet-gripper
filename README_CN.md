@@ -4,6 +4,16 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 **[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维实验回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [English](README.md) · [Studio 01 设计与交接提示词](DESIGN_PROMPT.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
 
+## 模块化 V2.2 · 按重量选夹指
+
+**[试夹 8 g 圆柱](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/groove/cylinder/20/0.15/8g)** · [下载 972 组仿真 CSV](https://harrylin667.github.io/pellet-gripper/payload.csv) · [慢速抬升对照](Experiments/Modular/slow_lift.md) · [模型与复现方法](Experiments/Modular/)
+
+[![直径 20 mm、摩擦系数 0.15 的圆柱载荷选型表](Documentation/Payload-zh.jpg)](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/groove/cylinder/20/0.15/8g)
+
+以**直径 20 mm、摩擦系数 0.15 的圆柱**为例。6 g 时三套夹指都从三个起点送达。8 g 时只有原 V 槽全部送达。10 g 时三套都未送达。切换重量可对照同一帧，也能改用另一档摩擦系数。结果来自 MuJoCo 仿真，实际承载能力仍需验证。
+
+点击「按重量选夹指」，输入实测值。例如填入 7.4 g，网页会标出 6 g 和 8 g，并列出在这两档所选工况中全部送达的夹指。中间重量不作推算。「两档 μ」同时检查 0.15 和 0.65 两种设定。新增 972 组中有 32 组待复核，其中 11 组的 4 kHz 数值穿透超过阈值，网页只显示初始位置，原始轨迹仍可导出。
+
 ## 模块化 V2.1 · 怎样夹住更小的工件？
 
 **[打开中文实验室](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular)** · [二维回放](https://harrylin667.github.io/pellet-gripper/?lang=zh&view=plan#modular) · [实物试验包 ZIP](https://harrylin667.github.io/pellet-gripper/workshop.zip) · [CAD 与工程图](CAD/Modular/) · [仿真数据](Experiments/Modular/)
@@ -16,9 +26,9 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 2. 换到 [20 mm 圆柱、μ = 0.15](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/groove/cylinder/20/0.15)。从左偏 2 mm、居中、右偏 2 mm 三个位置开始，只有原 V 槽能全部送达。
 3. 在「装配检查」里把每侧夹指合拢后剩余的张角调到 **0.55°**，窄 V 槽也会碰不到居中的 16 mm 圆柱。实物需要核对限位与齿隙。新安装柄的沉孔侧壁从 0.4 增至 1.2 mm，每边多占 0.8 mm，需核实干涉、螺钉长度与强度。
 
-162 组 MuJoCo 回放采用 36 mm 抬升、96 mm 横移和 0.024 N·m 扭矩上限。5 组平爪结果待复核。这些工况无法推算实物成功率。准备测试时可下载 [9 个工件模型](CAD/Modular/specimens/)和 [A4 定位纸](https://harrylin667.github.io/pellet-gripper/alignment.pdf)。「实物测试记录」仅在当前标签页临时保存，刷新或关闭前请导出 CSV。
+原「基准」档的 162 组 MuJoCo 回放采用 36 mm 抬升、96 mm 横移和 0.024 N·m 扭矩上限。5 组平爪结果待复核。这些工况无法推算实物成功率。准备测试时可下载 [9 个工件模型](CAD/Modular/specimens/)和 [A4 定位纸](https://harrylin667.github.io/pellet-gripper/alignment.pdf)。「实物测试记录」仅在当前标签页临时保存，刷新或关闭前请导出 CSV。
 
-构建后安装 Playwright Chromium，运行 `node Tests/modular.cjs` 检查两种回放模式。重算方法见[仿真说明](Experiments/Modular/README.md#reproduce)。
+构建后安装 Playwright Chromium，运行 `node Tests/modular.cjs` 和 `node Tests/payload.cjs` 检查回放与选型功能。重算方法见[仿真说明](Experiments/Modular/README.md#reproduce)。
 
 ## 初代实物
 

@@ -8,16 +8,17 @@ from pathlib import Path
 from simulate import CASES, HZ, ROOT, trial
 
 
-def compare(reference, check):
-    def status(row):
-        if row["delivered"]:
-            return "delivered"
-        if row["arrived"]:
-            return "arrived"
-        if row["lifted"]:
-            return "lifted"
-        return "missed"
+def status(row):
+    if row["delivered"]:
+        return "delivered"
+    if row["arrived"]:
+        return "arrived"
+    if row["lifted"]:
+        return "lifted"
+    return "missed"
 
+
+def compare(reference, check):
     return dict(
         **{k: reference[k] for k in ("module", "object", "width", "mu")},
         result4000=status(reference), result8000=status(check),

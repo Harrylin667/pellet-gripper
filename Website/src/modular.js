@@ -1,3 +1,11 @@
+import { massOptions, payloadView } from './payload-view.js'
+import {
+  masses,
+  parseTrial,
+  routeFor,
+  tools as designs,
+  needsReview,
+} from './payload.js'
 import { createBenchLog } from './bench-log.js'
 import { renderFitCheck } from './fit-check.js'
 import { trialKey as key } from './finger-profile.js'
@@ -20,7 +28,7 @@ import {
 const $ = (s) => document.querySelector(s)
 const source =
   'https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2/'
-const designs = ['flat', 'groove', 'mini']
+
 const offsets = [-2, 0, 2]
 const signed = (x) => (x > 0 ? '+' + x : String(x))
 const shapes = ['box', 'cylinder', 'hex']
@@ -38,15 +46,34 @@ const paths = {
 const sketch = (id) =>
   `<svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
 export function modularLab({ v, t, btn, icon, download, baseline }) {
-  const db = assets.modular,
-    all = db.runs
+  const db = assets.modular
+  const loads = payloadView({
+    t,
+    name: (id) => name(id),
+    sketch,
+    icon,
+    downloadIcon: Download,
+    summary: db.summary,
+    source,
+  })
+  let grams = 0,
+    all,
+    checks,
+    byKey,
+    request = 0
+  function selectArchive(g) {
+    const archive = g ? assets['payload' + g] : db
+    grams = g
+    all = archive.runs
+    checks = new Map(Object.entries(archive.checks))
+    byKey = new Map(all.map((r) => [key(r), r]))
+  }
+  selectArchive(0)
   const benchLog = createBenchLog({ t, download })
-  const checks = new Map(Object.entries(db.checks))
   const stepDiff = (r) => checks.get(key(r)).a !== checks.get(key(r)).b
   const penetration = (r) => Math.max(r.maxPenetrationMm, checks.get(key(r)).p)
   // Review large overlaps even if both integrations yield the same checkpoint.
-  const sensitive = (r) => stepDiff(r) || penetration(r) > 0.25
-  const byKey = new Map(all.map((r) => [key(r), r]))
+  const sensitive = (r) => needsReview(r, checks.get(key(r)))
   const find = (module, object, width, mu, offset = 0) =>
     byKey.get(key({ module, object, width, mu, offset }))
   const start = find('mini', 'cylinder', 16, 0.15)
@@ -57,6 +84,8 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     progress = 0,
     follow = false,
     playing = false
+  const invalid = (r) => r.maxPenetrationMm > 0.25
+  const blocked = () => !scoop && invalid(run)
   const track = () => (scoop ? assets.replay : db)
   const name = (id) =>
     ({
@@ -102,9 +131,9 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
         : run.object === 'cylinder'
           ? t('Diameter', '直径')
           : t('Width', '宽度')
-    return `<div class="m-kicker">V2.1 &nbsp;·&nbsp; ${t('Simulation concept', '仿真概念版')}</div>
+    return `<div class="m-kicker">V2.2 &nbsp;·&nbsp; ${t('Payload study', '载荷实验')}</div>
      <h1>${t('Modular gripper', '模块化夹爪')}</h1>
-     <p>${t('One drive. Four interchangeable tools.', '一套驱动，四种手动更换的末端。')}</p>
+     <p class="load-intro">${scoop ? t('Original setup · simulation', '初代方案 · 仿真回放') : t('Simulation', '仿真回放') + ' · ' + action('chooser', t('Find fingers by weight ↓', '按重量选夹指 ↓'), 'load-jump')}</p>
      ${group('module', t('Fingers', '夹指'), ['scoop', ...designs], scoop ? 'scoop' : run.module, true)}
      ${
        scoop
@@ -119,7 +148,8 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
              offsets,
              run.offset,
            ) +
-           '</div>'
+           '</div>' +
+           massOptions(run, grams, t)
      }
      <div class="m-actions">${action('run', icon(Play, 15) + t('Replay cycle', '回放抓取'), 'primary')}
      ${scoop ? '' : action('swap', t('Try ', '切换为') + name(nextFinger()), 'm-swap')}</div>`
@@ -152,6 +182,13 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     <input id="m-time" type="range" aria-label="${t('Simulation frame', '仿真帧')}" min="0" max="${a.events.end}" value="${frame}">
     <output for="m-time" id="m-clock"></output></div><div class="m-marks">${steps.map(([n, en, cn]) => action('frame:' + n, t(en, cn))).join('')}</div></div>`
     playIcon()
+    if (blocked()) {
+      for (const el of document.querySelectorAll(
+        '#scrub input,#scrub button,[data-v2="run"]',
+      ))
+        el.disabled = true
+      $('#m-clock').textContent = '—'
+    }
   }
   const file = (url, label) =>
     `<a href="${url}" target="_blank" rel="noopener">${label}${icon(ArrowUpRight, 15)}</a>`
@@ -164,7 +201,7 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     const current = designs.map((k) =>
       find(k, run.object, run.width, run.mu, run.offset),
     )
-    const warn = current.find(sensitive)
+    const warnings = current.filter(sensitive)
     const good = current.filter(pass)
     const headline =
       good.length === 3
@@ -176,7 +213,7 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
             ? t('Only ', '只有') +
               name(good[0].module) +
               t(' delivers.', '能送达。')
-            : warn
+            : warnings.length
               ? t('No confirmed delivery.', '没有确认送达的方案。')
               : t('None of the three deliver.', '三套夹指都未能送达。')
     const explanation =
@@ -198,14 +235,18 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       r,
     ) => `<button class="m-result" data-v2="compare:${r.module}" aria-pressed="${r === run}">
       <span class="m-head">${sketch(r.module)}<strong>${name(r.module)}</strong>${badge(r)}</span>
-      <span class="m-stats"><span>${t('Peak lift', '最高抬升')}<b>${r.peakLiftMm.toFixed(1)} mm</b></span><span>${t('Final error', '最终偏距')}<b>${r.finalErrorMm.toFixed(2)} mm</b></span></span>
-      <span class="m-steps"><span>${t('4 kHz', '4 kHz')}</span>${['lifted', 'arrived', 'delivered'].map((k, i) => `<span aria-label="${[t('Lift', '提起'), t('Carry', '搬运'), t('Place', '放稳')][i]} ${r[k] ? t('yes', '是') : t('no', '否')}">${icon(r[k] ? Check : X, 13)}${t(['Lift', 'Carry', 'Place'], ['提起', '搬运', '放稳'])[i]}</span>`).join('')}</span>
+      ${
+        invalid(r)
+          ? `<span class="load-invalid">${t('Excessive overlap at 4 kHz. Only the start pose is shown.', '4 kHz 数值穿透过大，仅展示初始位置。')}</span>`
+          : `<span class="m-stats"><span>${t('Peak lift', '最高抬升')}<b>${r.peakLiftMm.toFixed(1)} mm</b></span><span>${t('Final error', '最终偏距')}<b>${r.finalErrorMm.toFixed(2)} mm</b></span></span>
+      <span class="m-steps"><span>${t('4 kHz', '4 kHz')}</span>${['lifted', 'arrived', 'delivered'].map((k, i) => `<span aria-label="${[t('Lift', '提起'), t('Carry', '搬运'), t('Place', '放稳')][i]} ${r[k] ? t('yes', '是') : t('no', '否')}">${icon(r[k] ? Check : X, 13)}${t(['Lift', 'Carry', 'Place'], ['提起', '搬运', '放稳'])[i]}</span>`).join('')}</span>`
+      }
       <span class="m-score">${t('Confirmed placements', '三个起点中确认送达')}<b>${trio(r).filter(pass).length}/3</b></span>
     </button>`
-    return `<section class="m-block" id="m-pair"><div class="m-kicker">${dimensions(run)} · ${offsetNote(run)}</div>
+    return `<section class="m-block" id="m-pair"><div class="m-kicker">${dimensions(run)} · ${run.massG} g · ${offsetNote(run)}</div>
     <h2>${headline}</h2><p>${explanation}</p>
     <div class="m-pair">${current.map(card).join('')}</div>
-    ${warn ? `<p class="m-warn">${name(warn.module)} · 4 kHz ${name(checks.get(key(warn)).a)} / 8 kHz ${name(checks.get(key(warn)).b)}. ${t('Peak numerical overlap', '最大数值穿透')} ${penetration(warn).toFixed(2)} mm. ${t('Review required. The card shows the 4 kHz replay only.', '需复核。卡片中的数值仅来自 4 kHz 回放。')}</p>` : ''}
+    ${warnings.map((warn) => `<p class="m-warn">${name(warn.module)} · 4 kHz ${name(checks.get(key(warn)).a)} / 8 kHz ${name(checks.get(key(warn)).b)}. ${t('Peak numerical overlap', '最大数值穿透')} ${penetration(warn).toFixed(2)} mm. ${invalid(warn) ? t('Replay withheld. Raw data is available in JSON.', '回放已停用，可下载 JSON 检查原始数据。') : t('Review required. The card shows the 4 kHz replay only.', '需复核。卡片中的数值仅来自 4 kHz 回放。')}</p>`).join('')}
     <p class="m-caption">${t('Each score counts confirmed deliveries from X = −2, 0 and +2 mm. The metrics above it describe your selected start only.', '每套夹指各测左偏 2 mm、居中、右偏 2 mm。计数只含通过数值复核的送达。抬升和偏距仅对应所选起点。')}</p>
     ${screenFlat()}<div id="m-bench"></div></section>`
   }
@@ -262,7 +303,7 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       ].join(' · ')
       return `<button data-v2="case:${all.indexOf(r)}" aria-label="${label}" title="${label}" aria-pressed="${r === run}" class="${status(r)}">${sensitive(r) ? '?' : icon(r.delivered ? Check : X, 15)}</button>`
     }
-    return `<div class="m-matrix-head"><div><div class="m-kicker">MuJoCo · 4 kHz / 8 kHz</div><h2>${t('Explore all 162 trials.', '浏览 162 组实验。')}</h2></div>
+    return `<div class="m-matrix-head"><div><div class="m-kicker">${grams ? grams + ' g' : t('Auto · 1,600 kg/m³', '基准密度 · 1,600 kg/m³')} · MuJoCo · 4 kHz / 8 kHz</div><h2>${t('Explore 162 setups.', '浏览当前 162 组实验')}</h2></div>
     <div class="m-filters" role="group" aria-label="${t('Trial width', '实验宽度')}">${widths.map((w) => `<button data-v2="filter:${w}" aria-pressed="${tableWidth === w}">${w} mm</button>`).join('')}</div></div>
     <p>${t('Pick a width, then select a cell to replay. Each group of three columns changes the starting position in X.', '先选尺寸，再点击单元格回放。每个摩擦系数下的三列分别对应左偏、居中和右偏。')}</p>
     <div class="m-matrices">${shapes
@@ -302,11 +343,12 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       (scoop
         ? `<section class="m-block"><div class="m-kicker">V1 · MuJoCo</div><h2>${t('Pellets in transit', '小球搬运')}</h2><p>${t('In this baseline simulation, 35 pellets were picked up and 32 reached the receiving tray. These counts use a separate model from the single-part trials.', '这次基准仿真中提起了 35 颗小球，其中 32 颗落入接收盘。小球与单件搬运使用不同模型，单独计数。')}</p></section>`
         : comparison() +
-          '<section id="m-table" class="m-block">' +
+          '<section id="m-load" class="m-block" tabindex="-1"></section><section id="m-table" class="m-block">' +
           matrix() +
           '</section><section class="m-block" id="m-fit"></section>') + notes()
     if (!scoop) {
       benchLog.render($('#m-bench'), run)
+      loads.render($('#m-load'), run, grams)
       renderFitCheck($('#m-fit'), t)
     }
     loadAsset('drawings')
@@ -342,7 +384,27 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       (frame === a.events.end && !scoop
         ? name(status(run))
         : t('Replay', '回放')) +
-      (!scoop ? ' · X ' + signed(run.offset) + ' mm' : '')
+      (!scoop
+        ? ' · X ' +
+          signed(run.offset) +
+          ' mm' +
+          (grams ? ' · ' + grams + ' g' : '')
+        : '')
+    if (blocked()) {
+      $('#m-clock').textContent = '—'
+      $('#m-signal').textContent = t(
+        'Review · Start pose only',
+        '数值待复核 · 仅显示初始位置',
+      )
+    } else if (!scoop && sensitive(run) && frame !== a.events.end) {
+      $('#m-signal').textContent =
+        t('Review · ', '待复核 · ') +
+        height.toFixed(1) +
+        ' mm · X ' +
+        signed(run.offset) +
+        ' mm'
+    }
+    $('#m-signal').classList.toggle('load-warning', !scoop && sensitive(run))
     const marks = [...document.querySelectorAll('.m-marks button')]
     let active = marks
       .filter((el) => Number(el.dataset.v2.split(':')[1]) <= frame)
@@ -357,16 +419,21 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     el.setAttribute('aria-label', el.title)
   }
   function setFrame(n, play = false) {
+    if (blocked()) return
     playing = play
     progress = frame = n
     playIcon()
     show()
   }
   function stop() {
+    request++
     playing = false
+    const message = $('#load-message')
+    if (message) message.textContent = ''
   }
   function mount(reset) {
     stop()
+    if (blocked()) frame = 0
     const p = scoop
       ? { ...baseline, scoopTrial: assets.replay }
       : { ...baseline, modularRun: run }
@@ -377,7 +444,9 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     v.pose(0, 0, frame)
   }
   function enter() {
-    const id = location.hash.split('/').slice(1).join('/')
+    const { id, grams: g } = parseTrial(location.hash)
+    selectArchive(g)
+    if (!byKey.has(id)) selectArchive(0)
     scoop = id === 'scoop'
     run = byKey.get(id) || start
     tableWidth = run.width
@@ -385,20 +454,53 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     mount(true)
   }
   function choose(next, isScoop, scroll, control) {
+    const wasBlocked = blocked()
     const changed = scoop !== isScoop
     run = next
     tableWidth = run.width
     scoop = isScoop
-    if (changed || scroll)
+    if (changed || scroll || wasBlocked)
       frame = scoop ? assets.replay.events.pickup : db.events.lift
     try {
-      history.replaceState(null, '', '#modular/' + (scoop ? 'scoop' : key(run)))
+      history.replaceState(
+        null,
+        '',
+        '#modular/' + (scoop ? 'scoop' : routeFor(run, grams)),
+      )
     } catch {}
     mount(changed)
     refresh()
     if (scroll) window.scrollTo(0, 0)
-    const focus = scroll || control.startsWith('compare:') ? 'toggle' : control
+    const focus =
+      scroll || control.startsWith('compare:')
+        ? blocked()
+          ? 'contact'
+          : 'toggle'
+        : control
     $('[data-v2="' + focus + '"]')?.focus({ preventScroll: true })
+  }
+  async function changeMass(g, id, control, fromChart) {
+    if (g && !masses.includes(g)) return
+    stop()
+    playIcon()
+    const token = request
+    if (g && !assets['payload' + g]) {
+      const msg = $('#load-message')
+      msg.textContent = t('Loading ', '正在载入 ') + g + ' g…'
+      try {
+        await loadAsset('payload' + g)
+      } catch {
+        if (token === request && $('#load-message'))
+          $('#load-message').textContent = t(
+            'Unable to load that weight. Select it again to retry.',
+            '该重量载入失败，点选同一档可重试。',
+          )
+        return
+      }
+      if (token !== request) return
+    }
+    selectArchive(g)
+    choose(byKey.get(id), false, fromChart, control)
   }
   function exportResults() {
     const columns = Object.keys(start).filter((k) => k !== 'frames')
@@ -425,7 +527,10 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     ]
       .map((row) => row.join(','))
       .join('\r\n')
-    download(new Blob([csv + '\r\n'], { type: 'text/csv' }), 'modular-162.csv')
+    download(
+      new Blob([csv + '\r\n'], { type: 'text/csv' }),
+      'modular-' + (grams ? grams + 'g-' : '') + '162.csv',
+    )
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-act="fit"]') && $('.m-contact')) {
@@ -451,6 +556,37 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       case 'toggle':
         setFrame(frame === track().events.end ? 0 : frame, !playing)
         break
+      case 'chooser': {
+        const section = $('#m-load')
+        section.focus({ preventScroll: true })
+        window.scrollTo(
+          0,
+          Math.max(
+            0,
+            scrollY +
+              section.getBoundingClientRect().top -
+              $('header').getBoundingClientRect().height,
+          ),
+        )
+        break
+      }
+      case 'mass':
+        changeMass(Number(value), key(run), id, false)
+        break
+      case 'weigh':
+        changeMass(
+          Number(id.split(':')[2]),
+          key({ ...run, module: value }),
+          id,
+          true,
+        )
+        break
+      case 'example':
+        changeMass(0, 'groove/cylinder/20/0.15', id, true)
+        break
+      case 'loadcsv':
+        download(new Blob([db.payloadCSV], { type: 'text/csv' }), 'payload.csv')
+        break
       case 'csv':
         exportResults()
         break
@@ -462,6 +598,8 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
           target,
           radius,
           hz: 4000,
+          massMode: grams ? 'fixed' : 'density',
+          replayWithheld: invalid(run),
           run,
           sensitivity: {
             result4000: checks.get(key(run)).a,
@@ -486,7 +624,7 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
         }
         download(
           new Blob([JSON.stringify(trial)], { type: 'application/json' }),
-          'modular-' + key(run).replaceAll('/', '-') + '.json',
+          'modular-' + routeFor(run, grams).replaceAll('/', '-') + '.json',
         )
         break
       }

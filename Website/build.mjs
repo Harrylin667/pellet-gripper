@@ -1,4 +1,4 @@
-import { modularArchive } from './modular-data.mjs'
+import { modularArchive, payloadArchives } from './modular-data.mjs'
 import { build } from 'esbuild'
 import {
   readFileSync as read,
@@ -29,7 +29,12 @@ const drawings = {
   'groove.step': 'CAD/Modular/groove/pair.step',
   'modules.pdf': 'CAD/Modular/modules.pdf',
 }
+const modular = modularArchive()
+const { packs, summary, csv } = payloadArchives(modular)
+modular.summary = summary
+modular.payloadCSV = csv
 const assets = {
+  ...packs,
   drawings: Object.fromEntries(
     Object.entries(drawings).map(([name, file]) => [
       name,
@@ -43,7 +48,7 @@ const assets = {
       ),
     ]),
   ),
-  modular: modularArchive(),
+  modular,
   preview: json('Website/preview.json', null),
   packed: existsSync('Experiments/runs.json.gz')
     ? read('Experiments/runs.json.gz').toString('base64')
@@ -79,6 +84,7 @@ function html(assets) {
       ),
     ) +
     read('Website/src/modular.css', 'utf8') +
+    read('Website/src/payload.css', 'utf8') +
     read('Website/src/bench-log.css', 'utf8') +
     read('Website/src/fit-check.css', 'utf8') +
     '</style><body><div id="app"></div><dialog id="media"></dialog><script>const assets=' +
@@ -107,6 +113,7 @@ function copy(src) {
 // Also publish direct workshop links for visitors who only need the print files.
 copy(drawings['workshop.zip'])
 copy(drawings['alignment.pdf'])
+emit(dir + 'payload.csv', csv)
 const site = {
   ...assets,
   drawings: null,
@@ -117,10 +124,23 @@ const site = {
   packed: '',
   firstFrame: assets.preview?.[32],
 }
-for (const key of ['packed', 'preview', 'drawings', 'modular']) {
+for (const key of [
+  'packed',
+  'preview',
+  'drawings',
+  'modular',
+  ...Object.keys(packs),
+]) {
   if (!assets[key]) continue
   const file =
-    key + (['drawings', 'modular'].includes(key) ? '-v21' : '') + '.js'
+    key +
+    (key === 'drawings'
+      ? '-v21'
+      : key === 'modular' || key.startsWith('payload')
+        ? '-v22'
+        : '') +
+    '.js'
+  site[key] = null
   site[key + 'File'] = file
   emit(dir + file, 'assets.' + key + '=' + JSON.stringify(assets[key]) + ';\n')
 }

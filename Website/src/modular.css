@@ -571,17 +571,17 @@ div.m-grid {
   color: white;
   background: #313139;
 }
-.m-force {
+:is(.m-force, .load-study) {
   margin: 21px 0 0;
 }
-.m-force summary {
+:is(.m-force, .load-study) summary {
   display: list-item;
   cursor: pointer;
   font-weight: 550;
   color: var(--accent);
   font-size: 15px;
 }
-.m-force p {
+:is(.m-force, .load-study) p {
   font-size: 14px;
   max-width: 820px;
 }
