@@ -202,6 +202,29 @@ export function mechanism(p) {
       cyl(mount, steel, 0.97, 6.8, x, 20.6, k)
       bolt(mount, x, 24, k, 1.26)
     }
+    if (p.modularRun) {
+      // Coordinates match the CAD reference pair at zero angle. The jaw
+      // group inherits each ±10 mm pivot. Profiles are not scaled scoops.
+      const blue = mat(0x1257b5, 0.36, 0.32)
+      const profile = new T.Shape()
+      const groove = p.modularRun.module === 'groove'
+      const valley = 11.807746
+      const edge = groove ? valley - 12 * Math.tan(35 * rad) : 9.6
+      const outline = [
+        [edge, 40],
+        [20.4, 40],
+        [20.4, 64],
+        [edge, 64],
+      ]
+      if (groove) outline.push([valley, 52])
+      for (const [j, [px, pz]] of outline.entries())
+        profile[j ? 'lineTo' : 'moveTo'](s * (px - 10), pz)
+      profile.closePath()
+      slab(jaw, blue, profile, 16.2, 0, 9.1, 0, 0.13)
+      box(jaw, blue, 5, 19.2, 14, x, 10.6, 33, 0.23)
+      for (const z of [30, 36]) cyl(jaw, steel, 1.94, 1.78, x, 2.09, z)
+      continue
+    }
     // A subtle printed grain and a contact falloff where the walls meet the floor.
     const pad = document.createElement('canvas')
     pad.width = 128

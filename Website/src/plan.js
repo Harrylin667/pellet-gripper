@@ -1,3 +1,4 @@
+import { drawModularPlan } from './modular-plan.js'
 // Canvas plan view for devices without WebGL 2. X goes right, Z goes down.
 // The side strip under a recorded run is X/Y. Neither view solves new contacts.
 import { loadAsset } from './assets.js'
@@ -210,6 +211,13 @@ export function planViewer(el, t) {
     canvas.setAttribute('aria-label', t('2D plan view', '二维俯视示意'))
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     ctx.clearRect(0, 0, w, h)
+    if (page === 'modular') {
+      canvas.setAttribute(
+        'aria-label',
+        t('Workpiece in plan and elevation', '工件俯视与正视'),
+      )
+      return drawModularPlan(ctx, w, h, zoom, params.modularRun, frame, t)
+    }
     const lab = page === 'lab',
       home = page === 'home'
     if (home && useFrames && !failed && paintPreview(w, h)) return
@@ -223,7 +231,7 @@ export function planViewer(el, t) {
     ctx.translate(w / 2, h / 2 + (lab ? 0 : 9))
     ctx.scale(scale, scale)
     if (lab) {
-      const run = assets.active || assets.replay,
+      const run = params.scoopTrial || assets.active || assets.replay,
         p = run.config,
         f = run.frames[frame]
       ctx.translate(-70, -75)
@@ -318,8 +326,8 @@ export function planViewer(el, t) {
       zoom = Math.min(2.6, Math.max(0.55, zoom * d))
       dirty = true
     },
-    fit() {
-      zoom = 1
+    fit(view) {
+      zoom = view === 'contact' ? 1.66 : 1
       dirty = true
     },
     mark(id) {

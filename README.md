@@ -4,6 +4,24 @@
 
 **[Live demo](https://harrylin667.github.io/pellet-gripper/) · [2D replay](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [简体中文](README_CN.md) · [Studio 01 design brief](DESIGN_PROMPT.md) · [Engineering handoff](CODEX_HANDOFF.md) · [Offline demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
 
+## Modular V2 · Will the part stay in the jaws?
+
+**[Open the modular lab](https://harrylin667.github.io/pellet-gripper/#modular)** · [2D plan and elevation](https://harrylin667.github.io/pellet-gripper/?view=plan#modular) · [CAD and two A3 drawings](CAD/Modular/) · [Model and results](Experiments/Modular/)
+
+[![The gripper carrying a cylinder using the grooved jaws in the interactive viewer](Documentation/Modular.jpg)](https://harrylin667.github.io/pellet-gripper/#modular)
+
+**Simulated extension.** The existing scoop stays available for pellets. Two unbuilt finger pairs share the reconstructed arm holes. Both fingers are exchanged by hand. The older V2 label in the pellet studies refers to the tall-guard scoop only.
+
+1. Pause at **Lift** with the default 20 mm cylinder and μ = 0.15. Switch between Flat and V-groove. Peak lift changes from 0.15 mm to 35.89 mm. **Jaw view** follows the fingertips. Drag the timeline to see the release.
+2. Try [a 20 mm block](https://harrylin667.github.io/pellet-gripper/#modular/flat/box/20/0.65) and [a 20 mm hexagonal prism](https://harrylin667.github.io/pellet-gripper/#modular/groove/hex/20/0.65). The block arrives with either pair. Only the grooves deliver the hexagon under these assumptions.
+3. Select any of 36 combinations or share its URL. The two step sizes agree on 35 outcomes. The flat 24 mm block at μ = 0.65 needs a repeat. The static calculation uses ideal flat contacts and does not resimulate the trace. CSV includes both step checks. JSON contains the selected 4 kHz run sampled at 25 Hz.
+
+Before fabrication, verify hole centres, fastener length and the **0.4 mm wall** beside the counterbores on the real mechanism. The six freely moving part coordinates come from MuJoCo. The 36 mm lift, 96 mm transfer and 0.024 N·m drive limit are assumptions. Delivery counts describe selected conditions, with one initial placement per condition. No V2 hardware trials have been recorded.
+
+The source branch is `feature/modular-v2`. After building, run `node Tests/modular.cjs` with Playwright Chromium installed to check both viewer modes. `npm test` independently verifies the archive and CAD dimensions. See [reproduction steps](Experiments/Modular/README.md#reproduce) for new physics runs.
+
+## Physical scoop prototype
+
 <table>
 <tr><td width="50%"><img src="Prototype/pickup.gif" alt="Course rig closing, lifting and releasing a batch of colorful pellets"></td><td width="50%"><strong>57 pellets in one physical pickup.</strong><br><br>I designed the opposing scoops in SolidWorks, fabricated the parts by 3D printing, assembled the end effector and tested it on a course rig. The rail and lift were course equipment. The reported count is a single observation. The footage illustrates the mechanism without independently verifying the count.</td></tr>
 </table>
@@ -33,7 +51,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 -d dist
 
 Open [the local viewer](http://127.0.0.1:4173/). The [multi-file Pages build](http://127.0.0.1:4173/site/) loads the archive on demand. Publish the entire `dist/site/` directory with `.nojekyll`. Keep the local solver off the public host.
 
-**Presentation path**
+**Original scoop study**
 
 1. **Overview** · Play the real cycle. The angle slider reversibly scrubs selected pellet IDs from the V1 closing stroke. Only the full Experiments replay represents the complete sequence.
 2. **Assembly** · Drag to orbit, wheel to zoom, right-drag to pan. Try Base, Explode and the eye icons. Export visible geometry in GLB or save a PNG.

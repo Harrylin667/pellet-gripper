@@ -4,6 +4,22 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 **[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维实验回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [English](README.md) · [Studio 01 设计与交接提示词](DESIGN_PROMPT.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
 
+## 模块化 V2 能夹什么？
+
+**[打开中文实验室](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular)** · [二维俯视与正视](https://harrylin667.github.io/pellet-gripper/?view=plan&lang=zh#modular) · [CAD、STL 与工程图](CAD/Modular/) · [仿真模型与数据](Experiments/Modular/)
+
+[![V 槽爪搬运圆柱的网页仿真](Documentation/Modular.jpg)](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular)
+
+**V2 尚未制作实物。** 沿用初代舵机和齿轮机构的复原尺寸。双铲继续用来收集小球，新增平爪与 V 槽爪，每侧两颗螺钉，成对手动更换。旧版小球对比里的 V2 仍指加高挡板方案。
+
+1. 保持默认直径 20 mm、μ = 0.15 的圆柱，停在「提起」并切换夹指。平爪最高只提起约 0.15 mm，V 槽爪约 35.89 mm。打开「夹持特写」可以跟随夹指观察工件。
+2. 把摩擦系数改成 0.65，对比 [20 mm 方块](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/flat/box/20/0.65) 和 [20 mm 六角柱](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/groove/hex/20/0.65)。方块两种爪都能送达，六角柱只有 V 槽爪送达。
+3. 对照表每格是一组仿真，点击可回放，复制地址可分享当前组合。36 组中有 35 组在步长减半后判定一致。平爪夹 24 mm 方块、μ = 0.65 的结果仍待复核。静力估算器仅用于平爪初筛。CSV 包含两种步长判定，JSON 为选中工况的 4 kHz 仿真，按 25 帧每秒采样。
+
+滑台抬升 36 mm、横移 96 mm、扭矩上限 0.024 N·m 均为设定值。每种组合只有一个初始摆位，不能据此推算实物成功率。装配前要核对孔位、螺钉长度与沉孔边缘仅 **0.4 mm** 的薄壁。安装 Playwright Chromium 后可运行 `node Tests/modular.cjs` 检查交互。重算方法见[仿真说明](Experiments/Modular/README.md#reproduce)。
+
+## 初代实物
+
 ![实物开合、提起、搬运和释放](Prototype/pickup.gif)
 
 **实物成绩是一次抓起 57 颗 BB 球。** 这条记录没有提供多次试验的均值、最高值或最终交付数。视频用于观察动作过程，不能独立核定数量。
@@ -24,7 +40,7 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 ## 重新运行
 
-开发请从 `design/studio-v1` 分支开始。构建生成独立离线文件 `dist/index.html` 及完整托管目录 `dist/site/`。用 `python3 Tests/audit_archive.py` 即可核验 63 条仿真记录与原始表格是否一致。
+开发请从 `feature/modular-v2` 分支开始。构建生成独立离线文件 `dist/index.html` 及完整托管目录 `dist/site/`。用 `python3 Tests/audit_archive.py` 即可核验 63 条仿真记录与原始表格是否一致。
 
 若从源码重建，可用 Node.js 22 以上版本执行 `npm ci`、`npm test`、`npm run build`。要运行静态服务，执行 `npm start`，访问 [本机展示页](http://127.0.0.1:4173/)。
 

@@ -31,6 +31,7 @@ import {
   Orbit,
   CirclePlay,
 } from 'lucide'
+import { modularLab } from './modular.js'
 import { productTour, tourButton } from './tour.js'
 import { loadAsset } from './assets.js'
 import { planViewer } from './plan.js'
@@ -51,7 +52,7 @@ const icon = (s, size = 18) =>
     'aria-hidden': true,
   }).outerHTML
 const state = {
-  lang: 'en',
+  lang: new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en',
   page: 'home',
   angle: 32,
   exp: false,
@@ -63,7 +64,15 @@ const state = {
   view: 'iso',
 }
 const t = (en, cn) => (state.lang === 'zh' ? cn : en)
-const pages = ['home', 'assembly', 'analysis', 'design', 'lab', 'notes']
+const pages = [
+  'home',
+  'modular',
+  'assembly',
+  'analysis',
+  'design',
+  'lab',
+  'notes',
+]
 let r = assets.replay,
   runs = [r],
   active = 0
@@ -240,8 +249,24 @@ const names = () =>
   )
 const labels = () =>
   t(
-    ['Overview', 'Assembly', 'Analysis', 'Designs', 'Experiments', 'Notes'],
-    ['概览', '机械装配', '工程分析', '设计对比', '模拟实验', '项目说明'],
+    [
+      'Overview',
+      'Modular V2',
+      'Assembly',
+      'Analysis',
+      'Designs',
+      'Experiments',
+      'Notes',
+    ],
+    [
+      '概览',
+      '模块 V2',
+      '机械装配',
+      '工程分析',
+      '设计对比',
+      '模拟实验',
+      '项目说明',
+    ],
   )
 const photoNames = () =>
   t(
@@ -306,9 +331,10 @@ try {
   console.warn('3D unavailable', err)
   v = planViewer($('#viewport'), t)
 }
+const lab2 = modularLab({ v, t, btn, icon, download, baseline })
 function header() {
   $('header').innerHTML =
-    `<div class="bar">${btn('page:home', `<svg viewBox="0 0 40 40" fill="none" width="36" height="36"><path d="M5 8L17 15V23L5 31V23L11 19L5 16Z M35 8L23 15V23L35 31V23L29 19L35 16Z" fill="currentColor"/><circle cx="20" cy="7" r="4" fill="#fb5b21"/></svg>Lixun Lin`, 'brand')}<nav>${pages.map((p, i) => btn('page:' + p, '<span class="wide">' + labels()[i] + '</span><span class="compact">' + t(['Home', 'Parts', 'Analysis', 'Designs', 'Lab', 'Notes'], ['概览', '装配', '分析', '设计', '实验', '说明'])[i] + '</span>', state.page === p ? 'active' : '', labels()[i])).join('')}</nav><div class="end">${btn('lang', icon(Languages, 17) + t('中文', 'EN'))}<a class="repo" href="https://github.com/Harrylin667/pellet-gripper/tree/design/studio-v1" target="_blank" rel="noopener">GitHub ${icon(ArrowUpRight, 16)}</a></div></div>`
+    `<div class="bar">${btn('page:home', `<svg viewBox="0 0 40 40" fill="none" width="36" height="36"><path d="M5 8L17 15V23L5 31V23L11 19L5 16Z M35 8L23 15V23L35 31V23L29 19L35 16Z" fill="currentColor"/><circle cx="20" cy="7" r="4" fill="#fb5b21"/></svg>Lixun Lin`, 'brand')}<nav>${pages.map((p, i) => btn('page:' + p, '<span class="wide">' + labels()[i] + '</span><span class="compact">' + t(['Home', 'V2', 'Parts', 'Analysis', 'Designs', 'Lab', 'Notes'], ['概览', 'V2', '装配', '分析', '设计', '实验', '说明'])[i] + '</span>', state.page === p ? 'active' : '', labels()[i])).join('')}</nav><div class="end">${btn('lang', icon(Languages, 17) + t('中文', 'EN'))}<a class="repo" href="https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2" target="_blank" rel="noopener">GitHub ${icon(ArrowUpRight, 16)}</a></div></div>`
   const nav = $('nav')
   nav.setAttribute('aria-label', t('Project pages', '项目导航'))
   const current = $('nav .active')
@@ -326,7 +352,7 @@ function header() {
 function home() {
   return `<h1>${t('Pellet Gripper', '双铲式夹爪')}</h1>
   <p>${t('Two scoops, driven by a single servo.', '一只舵机，带动双铲收拢小球。')}</p>
-  <div class="actions">${btn('page:assembly', v.plan ? t('View assembly', '查看装配') : t('Explore in 3D', '探索三维模型'), 'primary')}${video()}</div>`
+  <div class="actions">${btn('page:modular', t('Try modular V2', '体验模块 V2'), 'primary')}${video()}</div>`
 }
 
 // A nominal cross-section from the model. The image is a diagram, not a measurement.
@@ -732,6 +758,10 @@ function refresh() {
   document.body.classList.toggle('plan-mode', !!v.plan)
   $('#tip').hidden = true
   header()
+  if (a === 'modular') {
+    lab2.refresh()
+    return
+  }
   $('aside').innerHTML = panel()
   $('#below').innerHTML =
     a === 'home'
@@ -776,6 +806,13 @@ function enter(a) {
   state.view = 'iso'
   state.play = false
   state.frame = 0
+  lab2.stop()
+  if (a === 'modular') {
+    lab2.enter()
+    refresh()
+    window.scrollTo(0, 0)
+    return
+  }
   if (['home', 'notes'].includes(a)) {
     state.p = { ...baseline }
     state.angle = 32
@@ -1026,6 +1063,7 @@ let prev = 0
 function tick(now) {
   let dt = Math.min((now - prev) / 1000, 0.1)
   prev = now
+  if (state.page === 'modular') lab2.tick(dt)
   if (state.play) {
     if (state.page === 'lab') {
       progress += dt / (2 * r.dt)
@@ -1054,7 +1092,7 @@ let lastFrame = -1
 function route() {
   for (const dialog of all('dialog[open]')) dialog.close()
   if ($('.full')) full()
-  const hash = location.hash.slice(1)
+  const hash = location.hash.slice(1).split('/')[0]
   enter(pages.includes(hash) ? hash : 'home')
 }
 window.addEventListener('hashchange', route)

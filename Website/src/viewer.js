@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { modularBench } from './modular-view.js'
 import { mechanism } from './mechanism.js'
 import { baseline } from '../../Engineering/model.mjs'
 
@@ -55,6 +56,8 @@ export function viewer(el, onPart) {
   floor.receiveShadow = true
   scene.add(floor)
   let mech,
+    bench,
+    follow = false,
     hide = [],
     mode = 'home',
     exp = 0,
@@ -74,7 +77,17 @@ export function viewer(el, onPart) {
       scene.remove(mech.root)
       mech.dispose()
     }
-    if (mode === 'lab') data = assets.active || assets.replay
+    if (bench) {
+      scene.remove(bench.group)
+      bench.dispose()
+      bench = null
+    }
+    if (mode === 'modular') {
+      bench = modularBench(params.modularRun)
+      scene.add(bench.group)
+    }
+    if (mode === 'lab')
+      data = params.scoopTrial || assets.active || assets.replay
     mech = mechanism(params)
     scene.add(mech.root)
     id = -1
@@ -95,11 +108,15 @@ export function viewer(el, onPart) {
     if (!w || !h) return
     let aspect = w / h
     let size =
-      mode === 'lab'
-        ? Math.max(238, 342 / aspect)
-        : mode === 'home'
-          ? Math.max(107, 140 / aspect)
-          : Math.max(135 + exp * 42, (148 + exp * 10) / aspect)
+      mode === 'modular'
+        ? follow
+          ? Math.max(68, 108 / aspect)
+          : Math.max(170, 246 / aspect)
+        : mode === 'lab'
+          ? Math.max(238, 342 / aspect)
+          : mode === 'home'
+            ? Math.max(107, 140 / aspect)
+            : Math.max(135 + exp * 42, (148 + exp * 10) / aspect)
     Object.assign(cam, {
       top: size / 2,
       bottom: -size / 2,
@@ -116,24 +133,33 @@ export function viewer(el, onPart) {
   resize.observe(el)
   orbit.addEventListener('change', () => (dirty = true))
   function fit(view = 'iso') {
+    follow = mode === 'modular' && view === 'contact'
+
     const [x, y, z] = {
       iso:
-        mode === 'lab'
-          ? [0.33, 0.88, 1]
-          : mode === 'home'
-            ? [0.32, 0.82, 1.34]
-            : [0.42, 0.91, 1.24],
+        mode === 'modular'
+          ? [0.44, 0.87, 1.6]
+          : mode === 'lab'
+            ? [0.33, 0.88, 1]
+            : mode === 'home'
+              ? [0.32, 0.82, 1.34]
+              : [0.42, 0.91, 1.24],
+      contact: [0.22, 1.6, 1.12],
       front: [0, 0, 1],
       top: [0, 1, 0.00001],
       side: [1, 0, 0],
       bottom: [0, -1, 0.0001],
     }[view]
     orbit.target.set(
-      ...(mode === 'lab'
-        ? [70, 36, 40]
-        : mode === 'home'
-          ? [-2, 19, 20]
-          : [0, 21 + exp * 4, 20]),
+      ...(mode === 'modular'
+        ? follow
+          ? [mech.root.position.x, mech.root.position.y + 10, 49]
+          : [48, 32, 32]
+        : mode === 'lab'
+          ? [70, 36, 40]
+          : mode === 'home'
+            ? [-2, 19, 20]
+            : [0, 21 + exp * 4, 20]),
     )
     cam.position.set(x, y, z).normalize().multiplyScalar(440).add(orbit.target)
     cam.zoom = 1
@@ -239,7 +265,19 @@ export function viewer(el, onPart) {
         shadow.visible = o.position.y < 3.5
       }
     }
-    if (mode === 'lab' && data) {
+    if (mode === 'modular') {
+      bench.pose(frame, mech)
+      if (follow) {
+        const origin = new T.Vector3(
+          mech.root.position.x,
+          mech.root.position.y + 10,
+          49,
+        )
+        cam.position.add(origin.clone().sub(orbit.target))
+        orbit.target.copy(origin)
+        orbit.update()
+      }
+    } else if (mode === 'lab' && data) {
       let f = data.frames[frame]
       balls.count = data.config.count
       const scale = data.diameter / 6
@@ -263,7 +301,7 @@ export function viewer(el, onPart) {
         project()
       }
     }
-    floor.visible = explode === 0 && mode !== 'lab'
+    floor.visible = explode === 0 && !['lab', 'modular'].includes(mode)
     dirty = true
   }
   // In narrow layouts one finger scrolls the page. Expand for orbit and zoom.
@@ -285,7 +323,11 @@ export function viewer(el, onPart) {
     data = assets.active || assets.replay
     model(
       page === 'lab'
-        ? { ...baseline, ...data.config }
+        ? {
+            ...baseline,
+            ...(params.scoopTrial || data).config,
+            scoopTrial: params.scoopTrial,
+          }
         : page === 'home'
           ? { ...params, setback: 0 }
           : params,
@@ -295,6 +337,7 @@ export function viewer(el, onPart) {
   canvas.addEventListener('pointermove', (e) => {
     if (
       e.buttons ||
+      mode === 'modular' ||
       mode === 'lab' ||
       (mode === 'home' && !el.closest('.full'))
     )

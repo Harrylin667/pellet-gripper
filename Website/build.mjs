@@ -19,7 +19,20 @@ function data(file, mime) {
 function json(file, fallback) {
   return existsSync(file) ? JSON.parse(read(file)) : fallback
 }
+const drawings = {
+  'flat.step': 'CAD/Modular/flat/pair.step',
+  'groove.step': 'CAD/Modular/groove/pair.step',
+  'modules.pdf': 'CAD/Modular/modules.pdf',
+}
 const assets = {
+  drawings: Object.fromEntries(
+    Object.entries(drawings).map(([name, file]) => [
+      name,
+      data(file, name.endsWith('.pdf') ? 'application/pdf' : 'model/step'),
+    ]),
+  ),
+  sensitivity: read('Experiments/Modular/sensitivity.csv', 'utf8'),
+  modular: JSON.parse(read('Experiments/Modular/runs.json')),
   preview: json('Website/preview.json', null),
   packed: existsSync('Experiments/runs.json.gz')
     ? read('Experiments/runs.json.gz').toString('base64')
@@ -54,6 +67,7 @@ function html(assets) {
         'font/woff2',
       ),
     ) +
+    read('Website/src/modular.css', 'utf8') +
     '</style><body><div id="app"></div><dialog id="media"></dialog><script>const assets=' +
     JSON.stringify(assets) +
     ';' +
@@ -79,13 +93,14 @@ function copy(src) {
 }
 const site = {
   ...assets,
+  drawings: null,
   movie: copy('Prototype/cycle.mp4'),
   photos: photos.map((p) => copy(p + '.jpg')),
   preview: null,
   packed: '',
   firstFrame: assets.preview?.[32],
 }
-for (const key of ['packed', 'preview']) {
+for (const key of ['packed', 'preview', 'drawings']) {
   if (!assets[key]) continue
   const file = key + '.js'
   site[key + 'File'] = file
