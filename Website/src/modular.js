@@ -1,3 +1,6 @@
+import { createBenchLog } from './bench-log.js'
+import { renderFitCheck } from './fit-check.js'
+import { trialKey as key } from './finger-profile.js'
 import { loadAsset } from './assets.js'
 import {
   Play,
@@ -17,12 +20,14 @@ import {
 const $ = (s) => document.querySelector(s)
 const source =
   'https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2/'
-const key = (r) => [r.module, r.object, r.width, r.mu].join('/')
-const designs = ['flat', 'groove']
+const designs = ['flat', 'groove', 'mini']
+const offsets = [-2, 0, 2]
+const signed = (x) => (x > 0 ? '+' + x : String(x))
 const shapes = ['box', 'cylinder', 'hex']
 const widths = [16, 20, 24],
   frictions = [0.15, 0.65]
 const paths = {
+  mini: 'M5 3h12l-8 9 8 9H5z M35 3H23l8 9-8 9h12z',
   scoop: 'M3 4h4v13h10v4H3z M37 4h-4v13H23v4h14z',
   flat: 'M6 3h6v18H6z M34 3h-6v18h6z',
   groove: 'M4 3h8v4l-6 5 6 5v4H4z M36 3h-8v4l6 5-6 5v4h8z',
@@ -35,20 +40,17 @@ const sketch = (id) =>
 export function modularLab({ v, t, btn, icon, download, baseline }) {
   const db = assets.modular,
     all = db.runs
-  const checks = new Map(
-    assets.sensitivity
-      .trim()
-      .split('\n')
-      .slice(1)
-      .map((s) => {
-        const [m, o, w, f, a, b, , p] = s.split(',')
-        return [[m, o, w, f].join('/'), { a, b, p }]
-      }),
-  )
-  const sensitive = (r) => checks.get(key(r)).a !== checks.get(key(r)).b
-  const find = (m, o, w, f) =>
-    all.find((r) => key(r) === [m, o, w, f].join('/'))
-  const start = find('groove', 'cylinder', 20, 0.15)
+  const benchLog = createBenchLog({ t, download })
+  const checks = new Map(Object.entries(db.checks))
+  const stepDiff = (r) => checks.get(key(r)).a !== checks.get(key(r)).b
+  const penetration = (r) => Math.max(r.maxPenetrationMm, checks.get(key(r)).p)
+  // Review large overlaps even if both integrations yield the same checkpoint.
+  const sensitive = (r) => stepDiff(r) || penetration(r) > 0.25
+  const byKey = new Map(all.map((r) => [key(r), r]))
+  const find = (module, object, width, mu, offset = 0) =>
+    byKey.get(key({ module, object, width, mu, offset }))
+  const start = find('mini', 'cylinder', 16, 0.15)
+  let tableWidth = start.width
   let run = start,
     scoop = false,
     frame = db.events.lift,
@@ -61,12 +63,13 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       scoop: t('Scoop', '双铲'),
       flat: t('Flat', '平爪'),
       groove: t('V-groove', 'V 槽爪'),
+      mini: t('Mini V', '窄 V 槽'),
       box: t('Block', '方块'),
       cylinder: t('Cylinder', '圆柱'),
       hex: t('Hex', '六角柱'),
       missed: t('Missed', '未抓起'),
-      lifted: t('Lifted', '已抓起'),
-      arrived: t('Arrived', '已搬到'),
+      lifted: t('Dropped', '中途掉落'),
+      arrived: t('Unsettled', '未放稳'),
       delivered: t('Delivered', '已放稳'),
       uncertain: t('Uncertain', '待复核'),
     })[id]
@@ -81,8 +84,16 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       : name(run.module) + ' / ' + dimensions(run)
   const action = (a, label, cls = '', aria = '') =>
     `<button data-v2="${a}" class="${cls}" ${aria ? 'aria-label="' + aria + '" title="' + aria + '"' : ''}>${label}</button>`
+  const nextFinger = () =>
+    run.module === 'mini'
+      ? 'groove'
+      : run.width === 16
+        ? 'mini'
+        : run.module === 'groove'
+          ? 'flat'
+          : 'groove'
   function group(id, label, values, current, draw) {
-    return `<div class="m-group" role="group" aria-label="${label}"><div class="m-label">${label}</div><div class="m-options ${draw ? 'm-tiles' : ''}">${values.map((k) => `<button data-v2="${id}:${k}" aria-pressed="${current === k}">${draw ? sketch(k) + name(k) : k}</button>`).join('')}</div></div>`
+    return `<div class="m-group" role="group" aria-label="${label}"><div class="m-label">${label}</div><div class="m-options ${draw ? 'm-tiles' : ''}">${values.map((k) => `<button data-v2="${id}:${k}" aria-pressed="${current === k}">${draw ? sketch(k) + name(k) : id === 'offset' ? signed(k) : k}</button>`).join('')}</div></div>`
   }
   function panel() {
     const widthLabel =
@@ -91,24 +102,27 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
         : run.object === 'cylinder'
           ? t('Diameter', '直径')
           : t('Width', '宽度')
-    return `<div class="m-kicker">V2 &nbsp;·&nbsp; ${t('Simulation concept', '仿真概念版')}</div>
+    return `<div class="m-kicker">V2.1 &nbsp;·&nbsp; ${t('Simulation concept', '仿真概念版')}</div>
      <h1>${t('Modular gripper', '模块化夹爪')}</h1>
-     <p>${t('One drive. Three interchangeable tips.', '一套驱动，三种手动更换的末端。')}</p>
+     <p>${t('One drive. Four interchangeable tools.', '一套驱动，四种手动更换的末端。')}</p>
      ${group('module', t('Fingers', '夹指'), ['scoop', ...designs], scoop ? 'scoop' : run.module, true)}
      ${
        scoop
          ? `<div class="m-origin"><strong>${t('The original scoop', '初代双铲')}</strong><p>${t('A 5.4 mm gap retains the 6 mm pellets. Side guards limit spill during travel. Replay the original simulation with seed 42.', '5.4 mm 底缝小于 6 mm 球径，用于减少夹球和漏球。侧挡板限制搬运时的散落。这里回放种子 42 的原始仿真。')}</p>${btn('page:lab', t('All pellet trials', '进入小球实验室') + icon(ArrowUpRight, 16))}</div>`
          : group('object', t('Workpiece', '工件'), shapes, run.object, true) +
            group('width', widthLabel + ' (mm)', widths, run.width) +
+           '<div class="m-pick">' +
+           group('mu', t('Friction μ', '摩擦系数 μ'), frictions, run.mu) +
            group(
-             'mu',
-             t('Contact friction', '接触摩擦系数') + '  μ',
-             frictions,
-             run.mu,
-           )
+             'offset',
+             t('X offset (mm)', '横向偏移 (mm)'),
+             offsets,
+             run.offset,
+           ) +
+           '</div>'
      }
      <div class="m-actions">${action('run', icon(Play, 15) + t('Replay cycle', '回放抓取'), 'primary')}
-     ${scoop ? '' : action('swap', t('Try ', '切换为') + name(designs.find((m) => m !== run.module)), 'm-swap')}</div>`
+     ${scoop ? '' : action('swap', t('Try ', '切换为') + name(nextFinger()), 'm-swap')}</div>`
   }
   const stage = () => {
     $('#toolbar').innerHTML =
@@ -141,33 +155,59 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
   }
   const file = (url, label) =>
     `<a href="${url}" target="_blank" rel="noopener">${label}${icon(ArrowUpRight, 15)}</a>`
+  const offsetNote = (r) => t('Start X ', '初始 X ') + signed(r.offset) + ' mm'
+  // Count the three discrete placements for the current part. No interpolation.
+  const trio = (r) =>
+    offsets.map((x) => find(r.module, r.object, r.width, r.mu, x))
+  const pass = (r) => status(r) === 'delivered'
   function comparison() {
-    const pair = designs.map((k) => find(k, run.object, run.width, run.mu))
-    const warn = pair.find(sensitive)
-    const good = pair.filter((r) => !sensitive(r) && r.delivered)
-    const headline = warn
-      ? t('The solver step matters.', '步长改变了结果。')
-      : good.length === 2
-        ? t('Both tips deliver.', '两套夹指都能送达。')
-        : !good.length
-          ? t('Neither tip delivers.', '两套夹指都没能送达。')
-          : name(good[0].module) + t(' delivers.', '能送达。')
-    return `<section class="m-block" id="m-pair"><div class="m-kicker">${t('Same workpiece', '同一工件')} &nbsp; / &nbsp; ${dimensions(run)}</div>
-    <h2>${headline}</h2>
-    <p>${t('Switch fingers at the same instant. The orange part is free to slip or fall. The blue circle marks the destination.', '切换夹指可比较同一时刻。橙色工件可以滑动或掉落，蓝圈是目标区。')}</p>
-    <div class="m-pair">${pair
-      .map(
-        (
-          r,
-        ) => `<button class="m-result" data-v2="compare:${r.module}" aria-pressed="${r === run}">
-    <span class="m-head">${sketch(r.module)} <strong>${name(r.module)}</strong>${badge(r)}</span>
-    <span class="m-stats"><span>${t('Peak lift', '最高抬升')}<b>${r.peakLiftMm.toFixed(1)} mm</b></span><span>${t('Final error', '最终偏距')}<b>${r.finalErrorMm.toFixed(2)} mm</b></span></span>
-    <span class="m-steps" aria-label="4 kHz">${sensitive(r) ? '<b>4 kHz</b>' : ''}${['lifted', 'arrived', 'delivered'].map((k) => `<span>${icon(r[k] ? Check : X, 14)}${name(k)}</span>`).join('')}</span>
-    </button>`,
-      )
-      .join('')}</div>
-    ${warn ? `<p class="m-warn">${t('Flat, 24 mm block, μ 0.65. The 4 kHz replay shows delivery, but 8 kHz only reaches lift and produces 2.80 mm of numerical penetration. Repeat before drawing conclusions.', '平爪夹 24 mm 方块，μ 0.65。4 kHz 回放显示放稳，8 kHz 复算只能提起，数值穿透达 2.80 mm。此组需复核。')}</p>` : ''}
-    ${screenFlat()}</section>`
+    const current = designs.map((k) =>
+      find(k, run.object, run.width, run.mu, run.offset),
+    )
+    const warn = current.find(sensitive)
+    const good = current.filter(pass)
+    const headline =
+      good.length === 3
+        ? t('All three deliver.', '三套夹指都能送达。')
+        : good.length === 2
+          ? good.map((r) => name(r.module)).join(t(' and ', '和')) +
+            t(' deliver.', '都能送达。')
+          : good.length === 1
+            ? t('Only ', '只有') +
+              name(good[0].module) +
+              t(' delivers.', '能送达。')
+            : warn
+              ? t('No confirmed delivery.', '没有确认送达的方案。')
+              : t('None of the three deliver.', '三套夹指都未能送达。')
+    const explanation =
+      run.width === 16 && run.object === 'cylinder'
+        ? t(
+            'The closed flat tips leave 19.2 mm. The original groove fits a 19.34 mm circle, so both miss a 16 mm cylinder. Mini V reduces that circle to 15.24 mm.',
+            '平爪闭合后仍有 19.2 mm 间隙，原 V 槽的内切圆直径约 19.34 mm，都夹不紧居中的 16 mm 圆柱。窄 V 槽将内切圆直径缩至 15.24 mm。',
+          )
+        : good.length === 0 && run.mu === 0.15
+          ? t(
+              'Try μ 0.65 on the same part. This changes the assumed contact friction while keeping the drive and motion fixed.',
+              '可切换到 μ 0.65 比较。只改变设定的接触摩擦系数，驱动与运动轨迹保持一致。',
+            )
+          : t(
+              'Select a card to compare the same frame. The orange part moves freely. The blue circle marks the target.',
+              '点选夹指卡片可以对比同一帧。橙色工件可自由滑脱，蓝圈为目标区。',
+            )
+    const card = (
+      r,
+    ) => `<button class="m-result" data-v2="compare:${r.module}" aria-pressed="${r === run}">
+      <span class="m-head">${sketch(r.module)}<strong>${name(r.module)}</strong>${badge(r)}</span>
+      <span class="m-stats"><span>${t('Peak lift', '最高抬升')}<b>${r.peakLiftMm.toFixed(1)} mm</b></span><span>${t('Final error', '最终偏距')}<b>${r.finalErrorMm.toFixed(2)} mm</b></span></span>
+      <span class="m-steps"><span>${t('4 kHz', '4 kHz')}</span>${['lifted', 'arrived', 'delivered'].map((k, i) => `<span aria-label="${[t('Lift', '提起'), t('Carry', '搬运'), t('Place', '放稳')][i]} ${r[k] ? t('yes', '是') : t('no', '否')}">${icon(r[k] ? Check : X, 13)}${t(['Lift', 'Carry', 'Place'], ['提起', '搬运', '放稳'])[i]}</span>`).join('')}</span>
+      <span class="m-score">${t('Confirmed placements', '三个起点中确认送达')}<b>${trio(r).filter(pass).length}/3</b></span>
+    </button>`
+    return `<section class="m-block" id="m-pair"><div class="m-kicker">${dimensions(run)} · ${offsetNote(run)}</div>
+    <h2>${headline}</h2><p>${explanation}</p>
+    <div class="m-pair">${current.map(card).join('')}</div>
+    ${warn ? `<p class="m-warn">${name(warn.module)} · 4 kHz ${name(checks.get(key(warn)).a)} / 8 kHz ${name(checks.get(key(warn)).b)}. ${t('Peak numerical overlap', '最大数值穿透')} ${penetration(warn).toFixed(2)} mm. ${t('Review required. The card shows the 4 kHz replay only.', '需复核。卡片中的数值仅来自 4 kHz 回放。')}</p>` : ''}
+    <p class="m-caption">${t('Each score counts confirmed deliveries from X = −2, 0 and +2 mm. The metrics above it describe your selected start only.', '每套夹指各测左偏 2 mm、居中、右偏 2 mm。计数只含通过数值复核的送达。抬升和偏距仅对应所选起点。')}</p>
+    ${screenFlat()}<div id="m-bench"></div></section>`
   }
   // Static screening for parallel pads only. Never alter playback or treat the
   // force bound as a prediction for angled faces, rotation or transient loads.
@@ -213,29 +253,45 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       message
   }
   function matrix() {
-    const mark = (r) =>
-      `<button data-v2="case:${all.indexOf(r)}" aria-label="${name(r.module)} · ${dimensions(r)} · ${name(status(r))}" title="${name(r.module)} · ${dimensions(r)} · ${name(status(r))}" aria-pressed="${r === run}" class="${status(r)}">${sensitive(r) ? '?' : icon(r.delivered ? Check : X, 16)}</button>`
-    return `<section class="m-block"><div class="m-kicker">MuJoCo · 4 kHz / 8 kHz</div><h2>${t('Explore all 36 trials.', '浏览全部 36 组实验。')}</h2>
-     <p>${t('Pick any cell to replay it. ✓ delivered, × missed delivery, ? changed with the time step. Each cell is a single configuration.', '点击任一格回放。✓ 放稳，× 未放稳，? 更改步长后结果不一致。每格代表一种设定。')}</p>
-     <div class="m-grid">${frictions
-       .map(
-         (mu) => `<div><h3>μ ${mu.toFixed(2)}</h3><div class="m-matrix">
-     <span></span>${designs.map((k) => `<strong>${name(k)}</strong>`).join('')}
-     <span>mm</span>${[...widths, ...widths].map((w) => `<span>${w}</span>`).join('')}
-     ${shapes.map((o) => `<span>${name(o)}</span>` + designs.map((m) => widths.map((w) => mark(find(m, o, w, mu))).join('')).join('')).join('')}
-     </div></div>`,
-       )
-       .join('')}</div>
-     <div class="m-links">${action('csv', icon(Download, 15) + t('36 trials · CSV', '全部结果 · CSV'))}${action('json', icon(Download, 15) + t('This replay · JSON', '当前回放 · JSON'))}</div>
-     </section>`
+    const mark = (r) => {
+      const label = [
+        name(r.module),
+        dimensions(r),
+        offsetNote(r),
+        name(status(r)),
+      ].join(' · ')
+      return `<button data-v2="case:${all.indexOf(r)}" aria-label="${label}" title="${label}" aria-pressed="${r === run}" class="${status(r)}">${sensitive(r) ? '?' : icon(r.delivered ? Check : X, 15)}</button>`
+    }
+    return `<div class="m-matrix-head"><div><div class="m-kicker">MuJoCo · 4 kHz / 8 kHz</div><h2>${t('Explore all 162 trials.', '浏览 162 组实验。')}</h2></div>
+    <div class="m-filters" role="group" aria-label="${t('Trial width', '实验宽度')}">${widths.map((w) => `<button data-v2="filter:${w}" aria-pressed="${tableWidth === w}">${w} mm</button>`).join('')}</div></div>
+    <p>${t('Pick a width, then select a cell to replay. Each group of three columns changes the starting position in X.', '先选尺寸，再点击单元格回放。每个摩擦系数下的三列分别对应左偏、居中和右偏。')}</p>
+    <div class="m-matrices">${shapes
+      .map(
+        (
+          o,
+        ) => `<div><h3>${sketch(o)}${name(o)} <span>${o === 'cylinder' ? 'Ø ' : ''}${tableWidth} mm</span></h3>
+      <div class="m-matrix">
+      <span>X (mm)</span>${frictions.map((mu) => `<strong>μ ${mu.toFixed(2)}</strong>`).join('')}
+      <span></span>${[...offsets, ...offsets].map((n) => `<span>${signed(n)}</span>`).join('')}
+      ${designs.map((m) => `<span>${name(m)}</span>` + frictions.map((mu) => offsets.map((dx) => mark(find(m, o, tableWidth, mu, dx))).join('')).join('')).join('')}
+      </div></div>`,
+      )
+      .join('')}</div>
+    <div class="m-legend"><span>${icon(Check, 15)} ${t('Delivered', '放稳')}</span><span>${icon(X, 15)} ${t('Failed', '未送达')}</span><span>? ${t('Check numerics', '待复核')}</span></div>
+    <p class="m-caption">${t('Flagged if the two time steps disagree or numerical overlap exceeds 0.25 mm in either run. This screening threshold is a modelling choice. One simulation per setup and step size.', '两种步长判定不一致，或任一次数值穿透超过 0.25 mm，就标为待复核。0.25 mm 是本次仿真的筛选阈值。每种设定各跑两种步长，每种步长一次。')}</p>
+    <div class="m-links">${action('csv', icon(Download, 15) + t('All 162 · CSV', '全部 162 组 · CSV'))}${action('json', icon(Download, 15) + t('Current replay · JSON', '当前回放 · JSON'))}</div>`
   }
   const drawing = (name, label) =>
     `<a href="${source}CAD/Modular" data-drawing="${name}">${label}${icon(Download, 15)}</a>`
   function notes() {
-    return `<section class="m-block m-grid"><div>
+    return `<section class="m-block"><div class="m-kicker">V2.1 · ${t('Workshop', '实物准备')}</div>
+    <h2>${t('Set up a physical test.', '准备实物测试。')}</h2>
+    <p>${t('The kit includes Mini V fingers, nine printable workpieces, alignment sheets and a blank log. Print at actual size and verify the 100 mm and 20 mm marks before transferring the outlines.', '包内含窄 V 槽夹指、9 个可打印工件、定位纸与空白记录表。A4 按 100% 比例打印，先核对横向 100 mm 和纵向 20 mm 刻度，再转印定位线。')}</p>
+    <div class="m-links">${drawing('workshop.zip', t('Workshop kit · ZIP', '实物试验包 · ZIP'))}${drawing('alignment.pdf', t('A4 templates · PDF', 'A4 定位纸 · PDF'))}</div></section>
+    <section class="m-block m-grid"><div>
     <h3>${t('Mounting the fingers', '安装夹指')}</h3>
-    <p>${t('Hand-swap each finger using two screws. The reconstructed 6 mm pitch and Ø2.2 mm holes need checking on the actual arms. The counterbore leaves only 0.4 mm at the edge. Check wall strength and screw length before building.', '每侧用两颗螺钉手动更换。复原假设为孔距 6 mm，通孔 Ø2.2 mm。沉孔侧边仅余 0.4 mm。制作前请实测摇臂孔位，核实薄壁强度和螺钉长度。')}</p>
-    <div class="m-links">${drawing('flat.step', t('Flat STEP', '平爪 STEP'))}${drawing('groove.step', t('V-groove STEP', 'V 槽 STEP'))}${drawing('modules.pdf', t('Drawing PDF', '工程图 PDF'))}${file(source + 'CAD/Modular', t('STL & CAD', 'STL 与建模'))}</div>
+    <p>${t('Two screws per finger, 6 mm pitch and Ø2.2 mm through holes. Mini V widens the stem from 5 to 6.6 mm. The wall beside the counterbore grows from 0.4 to 1.2 mm. Check arm clearance, strength and bolt length before fabrication.', '每侧两颗螺钉，假设孔距 6 mm，通孔 Ø2.2 mm。窄 V 槽安装柄从 5 加宽到 6.6 mm，沉孔侧壁从 0.4 增至 1.2 mm。实物制作前需核实摇臂间隙、强度及螺钉长度。')}</p>
+    <div class="m-links">${drawing('mini.step', t('Mini V STEP', '窄 V 槽 STEP'))}${drawing('mini.pdf', t('Mini V drawing', '窄 V 槽工程图'))}${drawing('flat.step', t('Flat STEP', '平爪 STEP'))}${drawing('groove.step', t('V-groove STEP', 'V 槽 STEP'))}${drawing('modules.pdf', t('Original drawings', '原版工程图'))}${file(source + 'CAD/Modular', t('STL & CAD', 'STL 与建模'))}</div>
     </div><div><h3>${t('How to read a trial', '如何解读结果')}</h3>
     <p>${t('Recorded simulations only. The carriage rises 36 mm and travels 96 mm. Assuming a 0.024 N·m drive limit, the part must rise at least 32 mm and stay within 15 mm of the moving center. Delivery requires settling within 18 mm of the target over the last six frames.', 'V2 仅有预计算仿真。滑台抬升 36 mm，横移 96 mm。假设驱动扭矩上限为 0.024 N·m，工件须抬升至少 32 mm，搬运时偏离夹持中心不超过 15 mm，最后六帧在目标半径 18 mm 内放稳。')}</p>
     <div class="m-links">${file(source + 'Experiments/Modular', t('Model, limits & reproduction', '模型假设与复现方法'))}</div></div></section>`
@@ -245,7 +301,14 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
     $('#below').innerHTML =
       (scoop
         ? `<section class="m-block"><div class="m-kicker">V1 · MuJoCo</div><h2>${t('Pellets in transit', '小球搬运')}</h2><p>${t('In this baseline simulation, 35 pellets were picked up and 32 reached the receiving tray. These counts use a separate model from the single-part trials.', '这次基准仿真中提起了 35 颗小球，其中 32 颗落入接收盘。小球与单件搬运使用不同模型，单独计数。')}</p></section>`
-        : comparison() + matrix()) + notes()
+        : comparison() +
+          '<section id="m-table" class="m-block">' +
+          matrix() +
+          '</section><section class="m-block" id="m-fit"></section>') + notes()
+    if (!scoop) {
+      benchLog.render($('#m-bench'), run)
+      renderFitCheck($('#m-fit'), t)
+    }
     loadAsset('drawings')
       .then((files) => {
         for (const el of document.querySelectorAll('a[data-drawing]')) {
@@ -278,7 +341,8 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       ' · ' +
       (frame === a.events.end && !scoop
         ? name(status(run))
-        : t('Replay', '回放'))
+        : t('Replay', '回放')) +
+      (!scoop ? ' · X ' + signed(run.offset) + ' mm' : '')
     const marks = [...document.querySelectorAll('.m-marks button')]
     let active = marks
       .filter((el) => Number(el.dataset.v2.split(':')[1]) <= frame)
@@ -315,13 +379,15 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
   function enter() {
     const id = location.hash.split('/').slice(1).join('/')
     scoop = id === 'scoop'
-    run = all.find((r) => key(r) === id) || start
+    run = byKey.get(id) || start
+    tableWidth = run.width
     frame = scoop ? assets.replay.events.pickup : db.events.lift
     mount(true)
   }
   function choose(next, isScoop, scroll, control) {
     const changed = scoop !== isScoop
     run = next
+    tableWidth = run.width
     scoop = isScoop
     if (changed || scroll)
       frame = scoop ? assets.replay.events.pickup : db.events.lift
@@ -341,6 +407,8 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
       checks.get(key(r)).a,
       checks.get(key(r)).b,
       checks.get(key(r)).p,
+      checks.get(key(r)).error,
+      stepDiff(r),
       sensitive(r),
     ])
     const csv = [
@@ -349,13 +417,15 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
         'result4000',
         'result8000',
         'penetration8000mm',
+        'finalError8000mm',
         'stepSensitive',
+        'review',
       ],
       ...rows,
     ]
       .map((row) => row.join(','))
       .join('\r\n')
-    download(new Blob([csv + '\r\n'], { type: 'text/csv' }), 'modular-36.csv')
+    download(new Blob([csv + '\r\n'], { type: 'text/csv' }), 'modular-162.csv')
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-act="fit"]') && $('.m-contact')) {
@@ -396,7 +466,10 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
           sensitivity: {
             result4000: checks.get(key(run)).a,
             result8000: checks.get(key(run)).b,
-            penetration8000mm: Number(checks.get(key(run)).p),
+            penetration8000mm: checks.get(key(run)).p,
+            finalError8000mm: checks.get(key(run)).error,
+            stepSensitive: stepDiff(run),
+            review: sensitive(run),
           },
           frameColumns: [
             'x',
@@ -417,28 +490,30 @@ export function modularLab({ v, t, btn, icon, download, baseline }) {
         )
         break
       }
+      case 'filter':
+        tableWidth = Number(value)
+        $('#m-table').innerHTML = matrix()
+        $('[data-v2="' + id + '"]').focus({ preventScroll: true })
+        break
       case 'case':
         choose(all[+value], false, true, id)
         break
       case 'compare':
       case 'module':
       case 'swap': {
-        const m =
-          action === 'swap' ? designs.find((m) => m !== run.module) : value
+        const m = action === 'swap' ? nextFinger() : value
         const next =
-          m === 'scoop' ? run : find(m, run.object, run.width, run.mu)
+          m === 'scoop'
+            ? run
+            : find(m, run.object, run.width, run.mu, run.offset)
         choose(next, m === 'scoop', false, id)
         if (action === 'compare') window.scrollTo(0, 0)
         break
       }
       default: {
+        if (!['width', 'object', 'mu', 'offset'].includes(action)) return
         const next = { ...run, [action]: value }
-        choose(
-          all.find((r) => key(r) === key(next)),
-          false,
-          false,
-          id,
-        )
+        choose(byKey.get(key(next)), false, false, id)
       }
     }
   })

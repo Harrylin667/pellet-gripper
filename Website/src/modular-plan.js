@@ -1,3 +1,4 @@
+import { fingerProfile } from './finger-profile.js'
 // Orthographic fallback for modular runs. All geometry is in mm. The object
 // follows its own recorded pose, even if it leaves the gripper or tips over.
 const rad = Math.PI / 180
@@ -51,9 +52,10 @@ export function drawModularPlan(ctx, w, h, zoom, run, frameIndex, t) {
   const [gx, gy, degrees, ox, oy, oz] = frame
   const faces = objectFaces(run, frame)
   const theta = degrees * rad
-  const groove = run.module === 'groove'
-  const inner = groove ? 11.807746 : 9.6
-  const lip = groove ? inner - 12 * Math.tan(35 * rad) : inner
+  const { inner, lip, stem } = fingerProfile(run.module)
+  const stemLeft = 17.9 - stem / 2,
+    stemRight = 17.9 + stem / 2
+  const mini = run.module === 'mini'
   const head = [
     [lip, 40],
     [20.4, 40],
@@ -61,8 +63,8 @@ export function drawModularPlan(ctx, w, h, zoom, run, frameIndex, t) {
     [lip, 64],
     [inner, 52],
   ]
-  const blue = '#2578db',
-    edge = '#1859aa',
+  const blue = mini ? '#128778' : '#2578db',
+    edge = mini ? '#075c53' : '#1859aa',
     steel = '#445568'
   const row = (h - 12) / 2
   const scale = Math.min((w - 24) / 194, (row - 24) / 98) * zoom
@@ -169,7 +171,7 @@ export function drawModularPlan(ctx, w, h, zoom, run, frameIndex, t) {
       )
       disk(10, 0, 5.5, steel)
       disk(10, 0, 2.2, '#d9e4ee')
-      part(15.4, 26, 5, 16, blue)
+      part(stemLeft, 26, stem, 16, blue)
       path(head, edge, 0.55, blue)
       path(
         [
@@ -177,7 +179,7 @@ export function drawModularPlan(ctx, w, h, zoom, run, frameIndex, t) {
           [inner, 52],
           [lip, 64],
         ],
-        '#72c1ff',
+        mini ? '#83dec9' : '#72c1ff',
         0.95,
       )
       for (const z of [30, 36]) disk(17.9, z, 1.25, '#e5f1ff')
@@ -224,10 +226,10 @@ export function drawModularPlan(ctx, w, h, zoom, run, frameIndex, t) {
         steel,
         5,
       )
-      const start = xAt([15.4, 26])
-      part(start, -20.2, xAt([20.4, 42]) - start, 19.2, edge)
+      const start = xAt([stemLeft, 26])
+      part(start, -20.2, xAt([stemRight, 42]) - start, 19.2, edge)
       part(left, -17.2, right - left, 16.2, blue, 0.5)
-      part(left, -17.2, 0.85, 16.2, '#72c1ff')
+      part(left, -17.2, 0.85, 16.2, mini ? '#83dec9' : '#72c1ff')
       ctx.restore()
     }
   }

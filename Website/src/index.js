@@ -251,7 +251,7 @@ const labels = () =>
   t(
     [
       'Overview',
-      'Modular V2',
+      'Modular V2.1',
       'Assembly',
       'Analysis',
       'Designs',
@@ -260,7 +260,7 @@ const labels = () =>
     ],
     [
       '概览',
-      '模块 V2',
+      '模块 V2.1',
       '机械装配',
       '工程分析',
       '设计对比',
@@ -331,7 +331,36 @@ try {
   console.warn('3D unavailable', err)
   v = planViewer($('#viewport'), t)
 }
-const lab2 = modularLab({ v, t, btn, icon, download, baseline })
+let lab2,
+  moduleError = false
+async function openModular() {
+  if (!lab2) {
+    refresh()
+    try {
+      await loadAsset('modular')
+    } catch {
+      moduleError = true
+      if (state.page === 'modular') refresh()
+      return
+    }
+    if (state.page !== 'modular') return
+    lab2 ??= modularLab({ v, t, btn, icon, download, baseline })
+  }
+  lab2.enter()
+  refresh()
+}
+function modularPlaceholder() {
+  const message = moduleError
+    ? t(
+        'Check your connection or extract the entire offline ZIP, then refresh.',
+        '请检查网络，或完整解压离线 ZIP 后刷新页面。',
+      )
+    : t('Loading the grasp experiments…', '正在加载夹持实验…')
+  $('aside').innerHTML =
+    `<h1>${t('Modular gripper', '模块化夹爪')}</h1><p role="status">${message}</p>`
+  for (const s of ['#below', '#toolbar', '#scrub']) $(s).replaceChildren()
+  $('#viewport').style.visibility = 'hidden'
+}
 function header() {
   $('header').innerHTML =
     `<div class="bar">${btn('page:home', `<svg viewBox="0 0 40 40" fill="none" width="36" height="36"><path d="M5 8L17 15V23L5 31V23L11 19L5 16Z M35 8L23 15V23L35 31V23L29 19L35 16Z" fill="currentColor"/><circle cx="20" cy="7" r="4" fill="#fb5b21"/></svg>Lixun Lin`, 'brand')}<nav>${pages.map((p, i) => btn('page:' + p, '<span class="wide">' + labels()[i] + '</span><span class="compact">' + t(['Home', 'V2', 'Parts', 'Analysis', 'Designs', 'Lab', 'Notes'], ['概览', 'V2', '装配', '分析', '设计', '实验', '说明'])[i] + '</span>', state.page === p ? 'active' : '', labels()[i])).join('')}</nav><div class="end">${btn('lang', icon(Languages, 17) + t('中文', 'EN'))}<a class="repo" href="https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2" target="_blank" rel="noopener">GitHub ${icon(ArrowUpRight, 16)}</a></div></div>`
@@ -352,7 +381,7 @@ function header() {
 function home() {
   return `<h1>${t('Pellet Gripper', '双铲式夹爪')}</h1>
   <p>${t('Two scoops, driven by a single servo.', '一只舵机，带动双铲收拢小球。')}</p>
-  <div class="actions">${btn('page:modular', t('Try modular V2', '体验模块 V2'), 'primary')}${video()}</div>`
+  <div class="actions">${btn('page:modular', t('Try modular V2.1', '体验模块 V2.1'), 'primary')}${video()}</div>`
 }
 
 // A nominal cross-section from the model. The image is a diagram, not a measurement.
@@ -447,8 +476,8 @@ function panel() {
         '03 / ' + t('Proposals', '未验证方案'),
         t('Design study', '设计比较'),
         t(
-          'V1 approximates the original. V2–V4 are unbuilt alternatives.',
-          'V1 为实物近似复原，V2–V4 为未制造方案。',
+          'V1 models the original scoop. V2–V4 here are scoop variants. For swappable fingers, open Modular V2.1.',
+          '这里的 V1–V4 都是双铲方案。可换夹指请见「模块 V2.1」。',
         ),
       ) +
       `<div class="choices">${names()
@@ -758,7 +787,9 @@ function refresh() {
   document.body.classList.toggle('plan-mode', !!v.plan)
   $('#tip').hidden = true
   header()
+  $('#viewport').style.visibility = ''
   if (a === 'modular') {
+    if (!lab2) return modularPlaceholder()
     lab2.refresh()
     return
   }
@@ -806,10 +837,9 @@ function enter(a) {
   state.view = 'iso'
   state.play = false
   state.frame = 0
-  lab2.stop()
+  lab2?.stop()
   if (a === 'modular') {
-    lab2.enter()
-    refresh()
+    openModular()
     window.scrollTo(0, 0)
     return
   }
@@ -1063,7 +1093,7 @@ let prev = 0
 function tick(now) {
   let dt = Math.min((now - prev) / 1000, 0.1)
   prev = now
-  if (state.page === 'modular') lab2.tick(dt)
+  if (state.page === 'modular') lab2?.tick(dt)
   if (state.play) {
     if (state.page === 'lab') {
       progress += dt / (2 * r.dt)

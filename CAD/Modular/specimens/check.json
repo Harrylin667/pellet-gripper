@@ -1,0 +1,153 @@
+{
+  "units": "mm",
+  "up": "Z",
+  "base_z_mm": 0,
+  "centre_xy_mm": [
+    0,
+    0
+  ],
+  "simulation_density_kg_m3": 1600,
+  "files": {
+    "box-16.stl": {
+      "shape": "box",
+      "width_mm": 16,
+      "stl_xyz_mm": [
+        16.0,
+        16.0,
+        16.0
+      ],
+      "nominal_volume_mm3": 4096,
+      "stl_volume_mm3": 4096.0,
+      "relative_volume_error": 0.0,
+      "simulation_mass_g": 6.5536,
+      "triangles": 12,
+      "closed_oriented_shell": true
+    },
+    "box-20.stl": {
+      "shape": "box",
+      "width_mm": 20,
+      "stl_xyz_mm": [
+        20.0,
+        16.0,
+        16.0
+      ],
+      "nominal_volume_mm3": 5120,
+      "stl_volume_mm3": 5120.0,
+      "relative_volume_error": 0.0,
+      "simulation_mass_g": 8.192,
+      "triangles": 12,
+      "closed_oriented_shell": true
+    },
+    "box-24.stl": {
+      "shape": "box",
+      "width_mm": 24,
+      "stl_xyz_mm": [
+        24.0,
+        16.0,
+        16.0
+      ],
+      "nominal_volume_mm3": 6144,
+      "stl_volume_mm3": 6144.0,
+      "relative_volume_error": 0.0,
+      "simulation_mass_g": 9.8304,
+      "triangles": 12,
+      "closed_oriented_shell": true
+    },
+    "cylinder-16.stl": {
+      "shape": "cylinder",
+      "width_mm": 16,
+      "stl_xyz_mm": [
+        16.0,
+        16.0,
+        16.0
+      ],
+      "nominal_volume_mm3": 3216.990877,
+      "stl_volume_mm3": 3216.827562,
+      "relative_volume_error": 5.0766e-05,
+      "simulation_mass_g": 5.14719,
+      "triangles": 1436,
+      "closed_oriented_shell": true,
+      "segments": 360,
+      "max_chord_error_mm": 0.00030477
+    },
+    "cylinder-20.stl": {
+      "shape": "cylinder",
+      "width_mm": 20,
+      "stl_xyz_mm": [
+        20.0,
+        20.0,
+        16.0
+      ],
+      "nominal_volume_mm3": 5026.548246,
+      "stl_volume_mm3": 5026.29305,
+      "relative_volume_error": 5.077e-05,
+      "simulation_mass_g": 8.04248,
+      "triangles": 1436,
+      "closed_oriented_shell": true,
+      "segments": 360,
+      "max_chord_error_mm": 0.00038113
+    },
+    "cylinder-24.stl": {
+      "shape": "cylinder",
+      "width_mm": 24,
+      "stl_xyz_mm": [
+        24.0,
+        24.0,
+        16.0
+      ],
+      "nominal_volume_mm3": 7238.229474,
+      "stl_volume_mm3": 7237.862006,
+      "relative_volume_error": 5.0768e-05,
+      "simulation_mass_g": 11.58117,
+      "triangles": 1436,
+      "closed_oriented_shell": true,
+      "segments": 360,
+      "max_chord_error_mm": 0.00045738
+    },
+    "hex-16.stl": {
+      "shape": "hex",
+      "width_mm": 16,
+      "stl_xyz_mm": [
+        16.0,
+        18.475208,
+        16.0
+      ],
+      "nominal_volume_mm3": 3547.240054,
+      "stl_volume_mm3": 3547.23999,
+      "relative_volume_error": 1.8e-08,
+      "simulation_mass_g": 5.67558,
+      "triangles": 20,
+      "closed_oriented_shell": true
+    },
+    "hex-20.stl": {
+      "shape": "hex",
+      "width_mm": 20,
+      "stl_xyz_mm": [
+        20.0,
+        23.094011,
+        16.0
+      ],
+      "nominal_volume_mm3": 5542.562584,
+      "stl_volume_mm3": 5542.562714,
+      "relative_volume_error": 2.3e-08,
+      "simulation_mass_g": 8.8681,
+      "triangles": 20,
+      "closed_oriented_shell": true
+    },
+    "hex-24.stl": {
+      "shape": "hex",
+      "width_mm": 24,
+      "stl_xyz_mm": [
+        24.0,
+        27.712812,
+        16.0
+      ],
+      "nominal_volume_mm3": 7981.290121,
+      "stl_volume_mm3": 7981.289978,
+      "relative_volume_error": 1.8e-08,
+      "simulation_mass_g": 12.77006,
+      "triangles": 20,
+      "closed_oriented_shell": true
+    }
+  }
+}

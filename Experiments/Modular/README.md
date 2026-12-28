@@ -1,8 +1,28 @@
-# V2 · Single-part grasp study
+# Modular gripper · Single-part grasp study
+
+## V2.1 · Extending the range to 16 mm
+
+[Live viewer](https://harrylin667.github.io/pellet-gripper/#modular) · [Profile screen](screen.csv) · [Additional trajectories](extension.json) · [Step comparisons](extension.csv) · [CAD](../../CAD/Modular/mini/) · [Bench procedure](../../CAD/Modular/bench/)
+
+**Simulation only.** The viewer joins the original 36 centred cases with 126 additional cases by finger, object, width, friction and X offset. The 162 combinations cover three finger pairs, three upright shapes, three widths, two friction settings and three starts at X = −2, 0 and +2 mm. Travel, drive and equivalent inertia are fixed. Each cell below counts deliveries across 18 conditions, with one deterministic start per condition.
+
+| Width | Flat | Original V | Mini V |
+| --- | ---: | ---: | ---: |
+| 16 mm | 0 | 6 | 18 |
+| 20 mm | 6 (2 more under review) | 12 | 9 |
+| 24 mm | 3 (3 more under review) | 9 | 9 |
+
+**What changed.** At 16 mm the original groove delivers the blocks. Mini V also carries the cylinders and hexagonal prisms. At 20 mm and μ = 0.15, only the original groove transfers the cylinder from all three starts. Using Mini V everywhere would lose these cases.
+
+**How the profile was chosen.** [Eight profiles](screen.py) were tried at 4 kHz on the six centred 16 mm cases. Three passed all six. Among those three the selected valley half-width of 8.8 mm and flank angle of 30° gave the lowest maximum numerical penetration, 0.02791 mm. This is a numerical screening heuristic. These same six conditions appear in the table and do not provide independent validation. The tighter profile still has only 0.545° of theoretical closing travel per finger at first contact with a centred Ø16 cylinder.
+
+**How to read the counts.** A replay shows the 4 kHz integration sampled at 25 Hz. Each condition also runs at 8 kHz. Flag it for review if the last successful checkpoint changes or peak numerical penetration exceeds 0.25 mm at either rate. This threshold is a diagnostic choice. Agreement alone cannot establish convergence. Across all 162 cases, 72 deliveries and 85 non-deliveries pass this filter. Five flat-finger cases at μ = 0.65 require review, covering all three starts for the 24 mm block and both offset starts for the 20 mm hexagon. Four change checkpoint labels. Exclude all five from delivery counts. No physical success rate follows from this grid.
+
+## Original V2 · Centred starts only
 
 **Simulation only.** Can two interchangeable finger shapes lift a part 36 mm, carry it 96 mm and release it in an 18 mm radius target? The [replays](runs.json) cover both fingers, three shapes, three widths and two sliding friction coefficients. Each combination starts centered and upright once. Counts describe these specific cases. They cannot estimate real-world reliability. The [pellet study](../README.md) uses separate tooling and metrics.
 
-## What changes the outcome?
+### What changes the outcome for the original 36 runs?
 
 | Delivered at 4 kHz | Box | Cylinder | Hexagonal prism | Total |
 | --- | ---: | ---: | ---: | ---: |
@@ -17,23 +37,25 @@
 
 ## Reproduce
 
-From the repository root, in a Python 3.12 environment. Tested with MuJoCo 3.3.7 and NumPy 2.2.6 on Linux, headless. The two generation commands replace the local data files. Use `--out` to write a separate copy. The sensitivity script always reads the shipped path `Experiments/Modular/runs.json`.
+From the repository root, in a Python 3.12 environment. Tested with MuJoCo 3.3.7 and NumPy 2.2.6 on Linux, headless. These generation commands replace local data files. The baseline sensitivity script reads `Experiments/Modular/runs.json`. To regenerate only the V2.1 additions, keep the original archives and run the screen and extension scripts after installing the requirements.
 
 ```sh
 python -m pip install -r Experiments/requirements.txt
 python Experiments/Modular/simulate.py --jobs 4
 python Experiments/Modular/sensitivity.py --jobs 4
+python Experiments/Modular/screen.py
+python Experiments/Modular/extension.py --jobs 4
 python -m unittest discover -s Experiments/Modular -v
 ```
 
-The [tests](test_modular.py) check closed collision surfaces in world coordinates, the free payload and single actuator, mass and trajectory fields, placement checks, the sensitivity table and four live simulations. Contact trajectories may vary across platforms. For another rate, use e.g. `python Experiments/Modular/simulate.py --hz 8000 --out check.json`.
+The [extension tests](test_extension.py) cover the expanded grid, profile, offsets and selected reruns. The [baseline tests](test_modular.py) check closed collision surfaces in world coordinates, the free payload and single actuator, mass and trajectory fields, placement checks, the sensitivity table and four live simulations. Contact trajectories may vary across platforms. For another rate, use e.g. `python Experiments/Modular/simulate.py --hz 8000 --out check.json`.
 
 ## Model and assumptions
 
-- The [model builder](simulate.py) converts millimetres to SI. Y is up and Z is forward. With the table at Y = 0, the initial center is (0, 8, 52) mm. The target on the table is (96, 0, 52) mm. A free six-degree-of-freedom payload moves under gravity and contact. The program assigns carriage coordinates and velocities each step. It never attaches, advances by hand or resets the payload during the cycle.
+- The [model builder](simulate.py) converts millimetres to SI. Y is up and Z is forward. With the table at Y = 0, the initial center is (X offset, 8, 52) mm, with zero offset for the original archive. The target on the table is (96, 0, 52) mm. A free six-degree-of-freedom payload moves under gravity and contact. The program assigns carriage coordinates and velocities each step. It never attaches, advances by hand or resets the payload during the cycle.
 - Width is 16, 20 or 24 mm. All parts are 16 mm tall. Box depth is 16 mm. Cylinder width is diameter. Hexagon width is across X flats, with corners at 30° + n × 60° in XZ. Density is assumed to be 1,600 kg/m³. MuJoCo computes mass and inertia. Sliding friction μ is 0.15 or 0.65 on part–finger contacts. The table has priority with μ = 0.45. Four-dimensional contacts include torsional friction with a coefficient of 0.12 mm.
 - The pivots are at X = ±10 mm, Z = 0. Opposite Y axes and one equal-angle constraint approximate gearing. A single right-joint position servo uses a total limit of ±0.024 N·m, proportional gain 6 N·m/rad and derivative gain 0.035 N·m·s/rad. Each arm including its finger uses a common 12 g equivalent inertia model. Only the stems and heads have collision surfaces. The carriage follows a prescribed quintic profile. Drive sizing for the carriage, gear backlash, elastic pads and fabrication tolerances remain untested.
-- At closure, the right stem spans X = 15.4–20.4, Y = 1–20.2, Z = 26–42 mm. The head spans Y = 1–17.2, Z = 40–64 mm with outer X = 20.4 mm. Inner X is 9.6 mm for flat pads and 11.807746 − |Z − 52| tan(35°) mm for grooves, split into two convex solids at Z = 52. The left finger mirrors the right.
+- At closure, the original right stem spans X = 15.4–20.4, Y = 1–20.2, Z = 26–42 mm. The head spans Y = 1–17.2, Z = 40–64 mm with outer X = 20.4 mm. Inner X is 9.6 mm for flat pads and 11.807746 − |Z − 52| tan(35°) mm for grooves, split into two convex solids at Z = 52. Mini V uses X = 14.6–21.2 mm for the stem and inner X = 8.8 − |Z − 52| tan(30°) mm for the head. The left finger mirrors the right.
 
 ## Replay contract
 

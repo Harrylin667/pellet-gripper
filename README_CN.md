@@ -4,19 +4,21 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 **[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维实验回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [English](README.md) · [Studio 01 设计与交接提示词](DESIGN_PROMPT.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
 
-## 模块化 V2 能夹什么？
+## 模块化 V2.1 · 怎样夹住更小的工件？
 
-**[打开中文实验室](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular)** · [二维俯视与正视](https://harrylin667.github.io/pellet-gripper/?view=plan&lang=zh#modular) · [CAD、STL 与工程图](CAD/Modular/) · [仿真模型与数据](Experiments/Modular/)
+**[打开中文实验室](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular)** · [二维回放](https://harrylin667.github.io/pellet-gripper/?lang=zh&view=plan#modular) · [实物试验包 ZIP](https://harrylin667.github.io/pellet-gripper/workshop.zip) · [CAD 与工程图](CAD/Modular/) · [仿真数据](Experiments/Modular/)
 
-[![V 槽爪搬运圆柱的网页仿真](Documentation/Modular.jpg)](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular)
+[![窄 V 槽夹起直径 16 mm 的圆柱](Documentation/Modular-v21.jpg)](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular)
 
-**V2 尚未制作实物。** 沿用初代舵机和齿轮机构的复原尺寸。双铲继续用来收集小球，新增平爪与 V 槽爪，每侧两颗螺钉，成对手动更换。旧版小球对比里的 V2 仍指加高挡板方案。
+保留初代双铲收集小球，增加平爪、原 V 槽和窄 V 槽，用于逐件搬运。三套夹指都沿用复原的安装孔位，需手动成对更换。**可换夹指目前只完成了设计和仿真。** 初代小球实验中的 V2 仍指加高挡板方案。
 
-1. 保持默认直径 20 mm、μ = 0.15 的圆柱，停在「提起」并切换夹指。平爪最高只提起约 0.15 mm，V 槽爪约 35.89 mm。打开「夹持特写」可以跟随夹指观察工件。
-2. 把摩擦系数改成 0.65，对比 [20 mm 方块](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/flat/box/20/0.65) 和 [20 mm 六角柱](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/groove/hex/20/0.65)。方块两种爪都能送达，六角柱只有 V 槽爪送达。
-3. 对照表每格是一组仿真，点击可回放，复制地址可分享当前组合。36 组中有 35 组在步长减半后判定一致。平爪夹 24 mm 方块、μ = 0.65 的结果仍待复核。静力估算器仅用于平爪初筛。CSV 包含两种步长判定，JSON 为选中工况的 4 kHz 仿真，按 25 帧每秒采样。
+1. 打开默认的 **16 mm 圆柱**，停在「提起」切换夹指。原 V 槽闭合后仍能容下直径 19.34 mm 的圆，窄 V 槽把这个尺寸缩到 15.24 mm。合计方块、圆柱、六角柱，16 mm 的 18 组工况中，窄 V 槽送达 18 组，原 V 槽送达 6 组。其中 6 组居中工况也用于前期选型。
+2. 换到 [20 mm 圆柱、μ = 0.15](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/groove/cylinder/20/0.15)。从左偏 2 mm、居中、右偏 2 mm 三个位置开始，只有原 V 槽能全部送达。
+3. 在「装配检查」里把每侧夹指合拢后剩余的张角调到 **0.55°**，窄 V 槽也会碰不到居中的 16 mm 圆柱。实物需要核对限位与齿隙。新安装柄的沉孔侧壁从 0.4 增至 1.2 mm，每边多占 0.8 mm，需核实干涉、螺钉长度与强度。
 
-滑台抬升 36 mm、横移 96 mm、扭矩上限 0.024 N·m 均为设定值。每种组合只有一个初始摆位，不能据此推算实物成功率。装配前要核对孔位、螺钉长度与沉孔边缘仅 **0.4 mm** 的薄壁。安装 Playwright Chromium 后可运行 `node Tests/modular.cjs` 检查交互。重算方法见[仿真说明](Experiments/Modular/README.md#reproduce)。
+162 组 MuJoCo 回放采用 36 mm 抬升、96 mm 横移和 0.024 N·m 扭矩上限。5 组平爪结果待复核。这些工况无法推算实物成功率。准备测试时可下载 [9 个工件模型](CAD/Modular/specimens/)和 [A4 定位纸](https://harrylin667.github.io/pellet-gripper/alignment.pdf)。「实物测试记录」仅在当前标签页临时保存，刷新或关闭前请导出 CSV。
+
+构建后安装 Playwright Chromium，运行 `node Tests/modular.cjs` 检查两种回放模式。重算方法见[仿真说明](Experiments/Modular/README.md#reproduce)。
 
 ## 初代实物
 

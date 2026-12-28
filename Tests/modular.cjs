@@ -50,9 +50,61 @@ const db = require('../Experiments/Modular/runs.json')
       await el('[data-page=modular] #m-time').waitFor()
       assert.equal(await el('.plan-mode').count(), Number(plan))
       await frame(30)
-      assert.equal(await el('.m-matrix button').count(), 36)
-      assert.equal(await el('.m-matrix button.delivered').count(), 12)
-      assert.equal(await el('.m-matrix button.uncertain').count(), 1)
+      assert.match(await el('.m-hud').textContent(), /Mini V.*16 mm.*36.0 mm/)
+      assert.equal(await el('.m-matrix button').count(), 54)
+      const keys = new Set()
+      for (const [width, passes, flagged] of [
+        [16, 24, 0],
+        [20, 27, 2],
+        [24, 21, 3],
+      ]) {
+        await press('filter:' + width)
+        assert.equal(await el('.m-matrix button.delivered').count(), passes)
+        assert.equal(await el('.m-matrix button.uncertain').count(), flagged)
+        const ids = await el('.m-matrix button').evaluateAll((rows) =>
+          rows.map((node) => node.dataset.v2),
+        )
+        ids.forEach((id) => keys.add(id))
+      }
+      assert.equal(keys.size, 162)
+      await press('filter:16')
+      await press('case:42')
+      await frame(30)
+      assert.match(p.url(), /#modular\/mini\/cylinder\/16\/0.15$/)
+      await press('offset:-2')
+      assert.match(p.url(), /#modular\/mini\/cylinder\/16\/0.15\/-2$/)
+      await p.reload()
+      await el('#m-time').waitFor()
+      assert.match(await el('.m-hud').textContent(), /X -2 mm/)
+      const offset = JSON.parse((await save(() => press('json'))).toString())
+      assert.equal(offset.run.frames[0][3], -2)
+      assert.equal(offset.run.offset, -2)
+      await press('offset:2')
+      await frame(30)
+      await press('offset:0')
+      await el('.bench-log summary').click()
+      await el('.bench-log input').fill('5.2')
+      await el('[data-bench="delivered"]').click()
+      assert.equal(await el('.bench-count').textContent(), '1')
+      const log = (
+        await save(() => el('[data-bench="csv"]').click())
+      ).toString()
+      assert.match(log, /,physical,mini,cylinder,16,0.15,0,5.2,delivered/)
+      await el('[data-bench="undo"]').click()
+      assert.equal(await el('.bench-count').textContent(), '0')
+      await el('.bench-log summary').click()
+      const miniFit = () => el('[data-fit="mini"]').getAttribute('data-contact')
+      assert.equal(await miniFit(), 'true')
+      await el('#fit-angle').evaluate((el) => {
+        el.value = '0.55'
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+      assert.equal(await miniFit(), 'false')
+      await el('#fit-reset').click()
+      assert.equal(await miniFit(), 'true')
+      await press('swap')
+      assert.match(await el('.m-hud').textContent(), /V-groove.*0.0 mm/)
+      await press('width:20')
       assert.match(await el('#m-signal').textContent(), /35.9 mm/)
       await press('contact')
       assert.equal(await el('.m-contact').getAttribute('aria-pressed'), 'true')
@@ -89,18 +141,25 @@ const db = require('../Experiments/Modular/runs.json')
         1,
       )
       const data = JSON.parse((await save(() => press('json'))).toString())
-      assert.deepEqual(data.run, JSON.parse(JSON.stringify(db.runs[5])))
+      assert.deepEqual(data.run, {
+        ...JSON.parse(JSON.stringify(db.runs[5])),
+        offset: 0,
+      })
       assert.equal(data.sensitivity.result8000, 'lifted')
       const csv = (await save(() => press('csv')))
         .toString()
         .trim()
         .split(/\r?\n/)
-      assert.equal(csv.length, 37)
-      assert.equal(csv.filter((x) => x.endsWith(',true')).length, 1)
+      assert.equal(csv.length, 163)
+      assert.equal(csv.filter((x) => x.endsWith(',true')).length, 5)
       for (const [name, file] of [
         ['flat.step', 'flat/pair.step'],
         ['groove.step', 'groove/pair.step'],
         ['modules.pdf', 'modules.pdf'],
+        ['workshop.zip', 'bench/workshop.zip'],
+        ['alignment.pdf', 'bench/alignment.pdf'],
+        ['mini.pdf', 'mini/mini.pdf'],
+        ['mini.step', 'mini/pair.step'],
       ]) {
         const content = await save(() =>
           el('a[download="' + name + '"]').click(),
@@ -139,6 +198,7 @@ const db = require('../Experiments/Modular/runs.json')
         }
       }
       await p.setViewportSize({ width: 393, height: 852 })
+      await press('filter:20')
       await press('case:33')
       assert.match(await el('.m-hud').textContent(), /六角柱/)
       await press('run')
@@ -171,7 +231,7 @@ const db = require('../Experiments/Modular/runs.json')
       console.log(
         'PASS',
         plan ? '2D plan' : 'WebGL',
-        '· same-frame swap, close-up, static estimate, downloads, 16 layouts, replay, deep links, V1 navigation',
+        '· all 162 cases, fit, log, same-frame swap, close-up, static estimate, downloads, 16 layouts, replay, deep links, V1 navigation',
       )
     }
   } finally {

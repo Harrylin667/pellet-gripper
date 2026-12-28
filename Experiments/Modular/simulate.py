@@ -23,6 +23,8 @@ LIFT = 36
 OPEN = math.radians(24)
 TORQUE = .024
 DENSITY = 1600
+# X at the valley (mm) and flank angle relative to Z (degrees).
+MINI = (8.8, 30)
 CASES = tuple(product(("flat", "groove"), ("box", "cylinder", "hex"), (16, 20, 24), (.15, .65)))
 
 
@@ -36,19 +38,23 @@ def prism(name, outline, bottom, top):
     return f'<mesh name="{name}" vertex="{points}"/>'
 
 
-def make_model(module, shape, width, mu, hz=HZ):
+def make_model(module, shape, width, mu, hz=HZ, *, offset=0, profile=MINI):
     assets = []
     fingers = []
     for sign, name in ((-1, "left"), (1, "right")):
         # Same local coordinates as the Three.js rotors. The stem overlaps
         # the head in the CAD union; both geoms are on one rigid body.
-        geoms = [f'<geom type="box" pos="{metres(sign*7.9,10.6,34)}" size="{metres(2.5,9.6,8)}"/>']
+        stem = 3.3 if module == "mini" else 2.5
+        geoms = [f'<geom type="box" pos="{metres(sign*7.9,10.6,34)}" size="{metres(stem,9.6,8)}"/>']
         if module == "flat":
             geoms.append(f'<geom type="box" pos="{metres(sign*5,9.1,52)}" size="{metres(5.4,8.1,12)}"/>')
-        elif module == "groove":
+        elif module in ("groove", "mini"):
+            inner, degrees = profile if module == "mini" else (11.807746, 35)
             for z in (40, 64):
-                lip = 11.807746 - 12 * math.tan(math.radians(35))
-                corners = [(11.807746, 52), (20.4, 52), (20.4, z), (lip, z)]
+                lip = inner - 12 * math.tan(math.radians(degrees))
+                if lip <= 0 or inner >= 20.4:
+                    raise ValueError("Invalid contact profile")
+                corners = [(inner, 52), (20.4, 52), (20.4, z), (lip, z)]
                 mesh = name + str(z)
                 assets.append(prism(mesh, [(sign*(x-10), t) for x, t in corners], 1, 17.2))
                 geoms.append(f'<geom type="mesh" mesh="{mesh}"/>')
@@ -95,7 +101,7 @@ def make_model(module, shape, width, mu, hz=HZ):
           <joint name="lift" type="slide" axis="0 1 0" armature="100"/>
           {''.join(fingers)}
         </body>
-        <body name="part" pos="{metres(0,8,52)}">
+        <body name="part" pos="{metres(offset,8,52)}">
           <freejoint/>
           <geom name="part" {obj} density="{DENSITY}"/>
         </body>
@@ -142,9 +148,9 @@ def classify(frames):
                 finalErrorMm=round(error(frames[-1]), 3))
 
 
-def trial(case, hz=HZ):
+def trial(case, hz=HZ, *, offset=0, profile=MINI):
     module, shape, width, mu = case
-    model, depth = make_model(*case, hz=hz)
+    model, depth = make_model(*case, hz=hz, offset=offset, profile=profile)
     d = mj.MjData(model)
     d.qpos[2:4] = OPEN
     motion = command(hz)

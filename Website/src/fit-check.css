@@ -1,0 +1,136 @@
+.fit-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 28%) 1fr;
+  gap: clamp(26px, 4vw, 64px);
+  align-items: center;
+  margin: 32px 0 24px;
+}
+.fit-inputs {
+  display: grid;
+  gap: 18px;
+}
+.fit-inputs label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 560;
+}
+.fit-inputs output {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.fit-inputs input[type='range'] {
+  grid-column: 1/-1;
+  height: 28px;
+}
+#fit-reset {
+  justify-self: start;
+  color: var(--accent);
+  font-size: 14px;
+  min-height: 32px;
+}
+#fit-reset:hover {
+  text-decoration: underline;
+}
+.fit-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+[data-fit] {
+  text-align: center;
+  color: #596779;
+  background: var(--paper);
+  border-radius: 18px;
+  padding: 18px 10px;
+}
+[data-fit='mini'] {
+  color: #087f79;
+}
+[data-fit='groove'] {
+  color: #2674d2;
+}
+[data-fit] svg {
+  width: 100%;
+  max-width: 184px;
+}
+[data-fit] strong,
+[data-fit] b,
+[data-fit] span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+[data-fit] strong {
+  color: var(--ink);
+  font-weight: 620;
+  font-size: 16px;
+  margin: 10px 0;
+}
+[data-fit] b {
+  font-weight: 570;
+  margin-bottom: 3px;
+  color: #51545c;
+}
+[data-fit][data-contact='true'] b {
+  color: #077057;
+}
+#m-fit .fit-note {
+  font-size: 13px;
+  max-width: 920px;
+}
+@media (max-width: 1000px) {
+  .fit-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .fit-inputs {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: 24px;
+  }
+  .fit-results {
+    gap: 8px;
+  }
+}
+@media (max-width: 730px) {
+  .fit-inputs {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+  }
+  #fit-reset {
+    grid-column: 1/-1;
+  }
+  .fit-layout {
+    margin: 22px 0 16px;
+    gap: 10px;
+  }
+  [data-fit] strong {
+    font-size: 14px;
+  }
+  [data-fit] span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .fit-inputs,
+  .fit-results {
+    grid-template-columns: 1fr;
+  }
+  [data-fit] {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  [data-fit] strong {
+    margin: 0 0 5px;
+  }
+}

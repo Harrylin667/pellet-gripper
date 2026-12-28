@@ -68,7 +68,7 @@
   font-size: 14px;
 }
 .m-group {
-  margin-top: 19px;
+  margin-top: 17px;
 }
 .m-label {
   font-size: 13px;
@@ -272,7 +272,7 @@
 .m-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  gap: 18px;
 }
 .m-pair,
 div.m-grid {
@@ -288,7 +288,7 @@ div.m-grid {
   justify-content: stretch;
   gap: 21px;
   border-radius: 20px;
-  padding: clamp(17px, 2vw, 30px);
+  padding: clamp(16px, 1.6vw, 24px);
   font-size: 14px;
   min-width: 0;
 }
@@ -340,7 +340,7 @@ div.m-grid {
   gap: 8px;
 }
 .m-stats b {
-  font-size: clamp(18px, 2vw, 28px);
+  font-size: clamp(18px, 1.75vw, 25px);
   display: block;
   margin-top: 6px;
   letter-spacing: -0.04em;
@@ -352,7 +352,8 @@ div.m-grid {
   padding-top: 16px;
   font-size: 13px;
   color: #55555b;
-  gap: clamp(12px, 1.5vw, 24px);
+  justify-content: space-between;
+  gap: 6px;
 }
 .m-steps span {
   gap: 4px;
@@ -379,7 +380,8 @@ div.m-grid {
   color: var(--muted);
   padding: 5px 0;
 }
-.m-matrix span:nth-child(7n + 4) {
+.m-matrix span:nth-child(7n + 4),
+.m-matrix span:first-child {
   text-align: left;
 }
 .m-matrix button {
@@ -687,5 +689,258 @@ div.m-grid {
   .m-steps:has(b) {
     gap: 6px;
     font-size: 11px;
+  }
+}
+
+.m-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+  gap: 14px;
+}
+.m-pick .m-options button {
+  font-size: 13px;
+}
+.m-matrix-head,
+.m-matrices h3,
+.m-filters,
+.m-score,
+.m-legend,
+.m-legend span {
+  display: flex;
+  align-items: center;
+}
+.m-score {
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.m-score b {
+  font-weight: 640;
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+.m-steps {
+  font-size: 12px;
+}
+.m-steps > span:first-child {
+  color: var(--muted);
+  font-size: 11px;
+}
+.m-block p.m-caption {
+  font-size: 13px;
+  color: #646466;
+  margin-top: 15px;
+  line-height: 1.55;
+  max-width: 810px;
+}
+.m-matrix-head {
+  justify-content: space-between;
+  gap: 10px;
+}
+.m-filters {
+  border-radius: 26px;
+  background: var(--paper);
+  padding: 4px;
+  gap: 5px;
+}
+.m-filters button {
+  border-radius: 20px;
+  height: 35px;
+  font-size: 13px;
+  font-weight: 550;
+  padding-inline: 16px;
+}
+.m-filters [aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 5px #1616211f;
+}
+.m-matrices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 48px);
+  margin: 32px 0 26px;
+}
+.m-matrices h3 {
+  gap: 8px;
+  font-size: 18px;
+  margin-bottom: 18px;
+}
+.m-matrices h3 svg {
+  margin-left: -8px;
+}
+.m-matrices h3 span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 450;
+}
+.m-legend {
+  gap: 20px;
+}
+.m-legend span {
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 510;
+  color: var(--muted);
+}
+.m-legend span:first-child {
+  color: #126846;
+}
+.m-legend span:last-child {
+  color: #934d00;
+}
+.m-matrix span {
+  padding: 3px 0;
+}
+.m-matrix button {
+  height: 38px;
+}
+.m-matrix button:nth-child(7n + 6) {
+  margin-right: 2px;
+}
+.m-matrix strong {
+  color: #46464b;
+  font-size: 12px;
+}
+.m-result[data-v2='compare:mini'] .m-head > svg {
+  color: #087366;
+}
+.m-tiles [data-v2='module:mini'] svg {
+  color: #087366;
+}
+.m-tiles button[data-v2='module:mini'][aria-pressed='true'] {
+  color: #08665b;
+  box-shadow: inset 0 0 0 2px #087366;
+  background: #f4fbfa;
+}
+.m-block .m-matrix button.uncertain {
+  font-weight: 650;
+}
+@media (min-width: 941px) {
+  .m-pair {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .m-head strong {
+    font-size: clamp(16px, 1.44vw, 20px);
+  }
+  .m-head {
+    gap: 5px;
+  }
+  .m-head > svg {
+    width: 31px;
+  }
+  .m-status {
+    padding: 6px 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media (max-width: 1040px) {
+  .m-matrices {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .m-matrices h3 {
+    margin-bottom: 12px;
+  }
+}
+@media (min-width: 731px) and (max-width: 940px) {
+  .m-pair {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .m-result {
+    padding: 14px 10px;
+    gap: 17px;
+  }
+  .m-head > svg,
+  .m-steps > span:first-child {
+    display: none;
+  }
+  .m-status {
+    padding: 5px 7px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .m-head strong {
+    font-size: 15px;
+  }
+  .m-stats {
+    font-size: 12px;
+    gap: 4px;
+    grid-template-columns: 0.88fr 1.12fr;
+  }
+  .m-stats b {
+    font-size: 16px;
+  }
+  .m-steps {
+    gap: 3px;
+    font-size: 11px;
+  }
+  .m-steps span {
+    gap: 1px;
+  }
+  .m-tiles button {
+    font-size: 11px;
+  }
+  .m-actions .m-swap {
+    font-size: 13px;
+  }
+}
+@media (max-width: 730px) {
+  .m-matrix-head {
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 13px;
+  }
+  .m-filters {
+    width: 100%;
+  }
+  .m-filters button {
+    flex: 1;
+    padding: 0;
+  }
+  .m-matrix button {
+    height: 40px;
+  }
+  .m-result {
+    gap: 14px;
+  }
+  .m-legend {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .m-legend span {
+    font-size: 12px;
+  }
+  [data-page='modular'] .m-hud span {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 365px) {
+  .m-pick {
+    gap: 8px;
+  }
+  .m-pick .m-options button,
+  .m-tiles button {
+    font-size: 11px;
+  }
+  .m-actions .m-swap {
+    font-size: 12px;
+  }
+  .m-options.m-tiles {
+    gap: 5px;
+  }
+  .m-hud {
+    max-width: calc(100% - 102px);
+  }
+  [data-page='modular'] .m-hud span {
+    font-size: 9.6px;
+  }
+  .m-steps {
+    gap: 3px;
   }
 }

@@ -1,0 +1,76 @@
+{
+  "mini": {
+    "parameters_mm_deg": {
+      "name": "mini",
+      "inner": 8.8,
+      "flank": 30.0,
+      "outside": 20.4,
+      "rear": 40,
+      "reach": 64,
+      "floor": 1,
+      "crown": 17.2,
+      "root_inner": 14.6,
+      "root_start": 26,
+      "root_end": 42,
+      "root_top": 20.2,
+      "holes_z": [
+        30,
+        36
+      ],
+      "bore": 2.2,
+      "recess": 4.2,
+      "recess_depth": 2,
+      "pivot": 10,
+      "opening": 24,
+      "root_outer": 21.2
+    },
+    "volume_each_mm3": 7510.339361,
+    "stl_triangles": {
+      "left": 2060,
+      "right": 2060
+    },
+    "minimum_recess_wall_mm": 1.2,
+    "nearest_gap_mm_by_deg": {
+      "0": 3.743594,
+      "1": 5.142262,
+      "2": 6.545456,
+      "3": 7.952749,
+      "4": 9.363711,
+      "5": 10.777913,
+      "6": 12.194925,
+      "7": 13.614314,
+      "8": 15.035648,
+      "9": 16.458494,
+      "10": 17.882419,
+      "11": 19.306989,
+      "12": 20.73177,
+      "13": 22.156329,
+      "14": 23.58023,
+      "15": 25.003041,
+      "16": 26.424328,
+      "17": 27.843658,
+      "18": 29.260598,
+      "19": 30.674718,
+      "20": 32.085586,
+      "21": 33.492773,
+      "22": 34.89585,
+      "23": 36.294389,
+      "24": 37.687965
+    },
+    "first_touch_deg": {
+      "box": 7.917629,
+      "cylinder": 3.499469
+    },
+    "first_touch_16_mm_deg": {
+      "box": 5.269,
+      "cylinder": 0.5446,
+      "hex": 2.3448
+    },
+    "closed_tangent_diameter_mm": 15.242047,
+    "stem_width_mm": 6.6,
+    "recess_web_mm": 1.8,
+    "minimum_recess_end_wall_mm": 1.9,
+    "step_section_probes_passed": true,
+    "nominal_axis_match": true
+  }
+}

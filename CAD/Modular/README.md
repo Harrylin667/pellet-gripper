@@ -1,4 +1,12 @@
-# V2 Modular · Replaceable fingers
+# Modular gripper · Replaceable fingers
+
+## V2.1 · Mini V
+
+[Finger pair, STEP and drawing](mini/) · [Nine printable specimens](specimens/) · [Positioning sheets and test notes](bench/) · [Workshop ZIP](bench/workshop.zip)
+
+Mini V fits the same nominal mounting axes. The centred inscribed circle at closure shrinks from 19.345 mm to 15.242 mm. The 120° groove first touches a nominal Ø16 cylinder with only 0.545° travel remaining on each jaw. Check actual stop angle and backlash. The wider stem leaves a 1.2 mm counterbore side wall and extends 0.8 mm farther on each side. Check arm clearance, fastener seating and strength before fabrication. All modular fingers are unbuilt.
+
+## V2 · Original flat and grooved pairs
 
 Two unbuilt pairs reuse the nominal mounting axes in [the scoop study](../scoops.py). The older `CAD/V2` folder holds the tall-guard scoop variant. The new flat and grooved pairs live here.
 
@@ -41,4 +49,3 @@ python fingers.py
 ```
 
 Edit `Finger` and `variants()` in [fingers.py](fingers.py). Keep [sheets.py](sheets.py) and the parent CAD helper scripts together. Recheck the drawings and target assumptions after changing geometry.
-
