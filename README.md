@@ -4,6 +4,14 @@
 
 **[Live demo](https://harrylin667.github.io/pellet-gripper/) · [2D replay](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [简体中文](README_CN.md) · [Studio 01 design brief](DESIGN_PROMPT.md) · [Engineering handoff](CODEX_HANDOFF.md) · [Offline demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
 
+## Grip Lab V3 · Test a dual-motor gripper
+
+**[Open the bench](https://harrylin667.github.io/pellet-gripper/system.html?lang=en)** · [2D view](https://harrylin667.github.io/pellet-gripper/system.html?lang=en&view=plan) · [Import guide, equations and tests](Website/system/)
+
+Choose a part and a task. Enter the working specifications of two rotary drives and an overhead camera, or calibrate with a known length in a photograph. Load your own fingers as STL or OBJ files. Everything is computed in the browser. The report covers field of view, first contact, the weaker drive, required torque, load and cycle time.
+
+Try **Hex · transfer → Compare angles**. Inspect the Mini V at 0° and the flat pair at 30°, then compare the nine starting positions. These checks use a simplified geometric and load model. They need bench validation. The earlier MuJoCo experiments remain available below.
+
 ## Modular V2.2 · Which fingers fit the load?
 
 **[Try an 8 g cylinder](https://harrylin667.github.io/pellet-gripper/#modular/groove/cylinder/20/0.15/8g)** · [Download 972 simulations · CSV](https://harrylin667.github.io/pellet-gripper/payload.csv) · [Slow lift study](Experiments/Modular/slow_lift.md) · [Reproduce the study](Experiments/Modular/)

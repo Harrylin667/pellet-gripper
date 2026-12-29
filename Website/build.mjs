@@ -145,3 +145,34 @@ for (const key of [
   emit(dir + file, 'assets.' + key + '=' + JSON.stringify(assets[key]) + ';\n')
 }
 emit(dir + 'index.html', html(site))
+
+// The system lab is independent of the recorded V1 / V2 datasets. Every
+// resource is embedded so a downloaded copy also works without the network.
+const stock = Object.fromEntries(
+  ['flat', 'groove', 'mini'].map((k) => [
+    k,
+    read('CAD/Modular/' + k + '/right.stl').toString('base64'),
+  ]),
+)
+const systemJS = (
+  await build({
+    entryPoints: ['Website/system/app.js'],
+    bundle: true,
+    minify: true,
+    write: false,
+    legalComments: 'inline',
+    target: 'es2022',
+    define: { G_STOCK: JSON.stringify(stock) },
+  })
+).outputFiles[0].text
+const css =
+  read('Website/system/lab.css', 'utf8').replace(
+    'FONTDATA',
+    data(
+      'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+      'font/woff2',
+    ),
+  ) + read('Website/system/calibrate.css', 'utf8')
+const systemHTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Test custom gripper geometry, dual rotary motors, camera coverage and pick-and-place tasks locally."><title>Grip Lab · V3</title><style>${css}</style></head><body><div id="app"></div><noscript>Enable JavaScript to run Grip Lab.</noscript><script>${systemJS.replaceAll('</script', '<\\/script')}</script></body></html><!-- ${licenses.replaceAll('--', '- -')} -->`
+emit('dist/system.html', systemHTML)
+emit(dir + 'system.html', systemHTML)

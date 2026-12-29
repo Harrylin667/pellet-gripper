@@ -1,0 +1,206 @@
+dialog.calibrate {
+  width: min(640px, calc(100vw - 24px));
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  border: 0;
+  padding: 0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 90px #07122433;
+  margin: auto;
+  font: inherit;
+  text-align: left;
+}
+dialog.calibrate::backdrop {
+  background: #12172160;
+  backdrop-filter: blur(7px);
+}
+.calibrate [hidden] {
+  display: none !important;
+}
+.calibrate .cal-wrap {
+  padding: clamp(16px, 3vw, 28px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.calibrate h2 {
+  font-size: clamp(21px, 4vw, 27px);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin: 0;
+}
+.calibrate p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+  max-width: 100%;
+}
+.calibrate .cal-row,
+.calibrate .cal-sources,
+.calibrate .cal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.calibrate .cal-sources {
+  justify-content: start;
+}
+.calibrate .cal-actions {
+  justify-content: end;
+}
+.calibrate button {
+  background: var(--paper);
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 560;
+  padding: 0 16px;
+  min-height: 37px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.calibrate button:hover {
+  background: #e8e8ee;
+}
+.calibrate button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+.calibrate button.cal-primary {
+  background: var(--blue);
+  color: white;
+}
+.calibrate button.cal-primary:not(:disabled):hover {
+  filter: brightness(0.94);
+}
+.calibrate #cal-close {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 23px;
+  font-weight: 400;
+}
+.calibrate .cal-stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 15px;
+  background: var(--paper);
+  min-height: 128px;
+  max-width: 100%;
+}
+.calibrate #cal-empty {
+  padding: 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.calibrate :is(#cal-preview, #cal-video) {
+  display: block;
+  max-height: 38vh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  touch-action: manipulation;
+}
+.calibrate #cal-preview {
+  cursor: crosshair;
+}
+.calibrate #cal-preview:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+.calibrate .cal-tools {
+  margin-top: -9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.calibrate #cal-reset {
+  background: none;
+  padding: 0;
+  min-height: 28px;
+  color: var(--blue);
+  font-size: 13px;
+}
+.calibrate .cal-readings {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+}
+.calibrate .cal-readings :is(label, div) {
+  display: grid;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
+  gap: 7px;
+}
+.calibrate #cal-mm,
+.calibrate .cal-readings strong {
+  width: 100%;
+  height: 40px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  color: var(--ink);
+  font-size: 16px;
+  background: white;
+  font-weight: 510;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.calibrate .cal-readings strong {
+  display: flex;
+  align-items: center;
+  background: var(--paper);
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+.calibrate #cal-result {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 560;
+  color: #00675e;
+  display: block;
+  background: #edf8f5;
+  border-radius: 12px;
+  padding: 12px;
+  white-space: normal;
+}
+.calibrate #cal-result.cal-error {
+  background: #fff4df;
+  color: #8d4907;
+}
+.calibrate p.cal-note {
+  font-size: 12px;
+}
+@media (max-width: 440px) {
+  .calibrate button {
+    padding: 0 11px;
+  }
+  .calibrate .cal-wrap {
+    gap: 11px;
+  }
+  .calibrate .cal-readings {
+    gap: 8px;
+  }
+  .calibrate .cal-readings strong {
+    font-size: 14px;
+  }
+  .calibrate .cal-stage {
+    min-height: 95px;
+  }
+}

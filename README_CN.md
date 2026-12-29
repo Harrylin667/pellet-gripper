@@ -4,6 +4,16 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 **[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维实验回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [English](README.md) · [Studio 01 设计与交接提示词](DESIGN_PROMPT.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
 
+## Grip Lab V3 · 双电机夹爪测试台
+
+**[进入中文测试台](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh)** · [轻量俯视版](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&view=plan) · [建模、选型和验证说明](Website/system/)
+
+[![双电机测试台与圆柱搬运示例](Documentation/Grip-Lab-v3.jpg)](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh)
+
+设置目标工件、任务、两台旋转电机和俯视摄像头，导入自己的 STL 或 OBJ 夹指。也可以用一张带已知长度参照物的照片标定相机。几何、相机、夹持力和运动时间都在浏览器中计算。
+
+试试「六角柱 · 搬运」里的「对比角度」。先看窄 V 槽在 0° 时为什么需要复核，再点平爪的 30° 工况，继续对比九个起点。结果仅用于简化模型下的工程预检，仍需实物验证。下方保留原夹爪的 MuJoCo 仿真和实拍资料。
+
 ## 模块化 V2.2 · 按重量选夹指
 
 **[试夹 8 g 圆柱](https://harrylin667.github.io/pellet-gripper/?lang=zh#modular/groove/cylinder/20/0.15/8g)** · [下载 972 组仿真 CSV](https://harrylin667.github.io/pellet-gripper/payload.csv) · [慢速抬升对照](Experiments/Modular/slow_lift.md) · [模型与复现方法](Experiments/Modular/)
