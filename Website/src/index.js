@@ -402,7 +402,7 @@ function header() {
 function home() {
   return `<h1>${t('Pellet Gripper', '双铲式夹爪')}</h1>
   <p>${t('Two scoops, driven by a single servo.', '一只舵机，带动双铲收拢小球。')}</p>
-  <div class="actions"><a class="primary" href="system.html?lang=${state.lang}">${t('Open Grip Lab V3', '打开夹爪测试台 V3')}</a>${video()}</div>`
+  <div class="actions"><a class="primary" href="system.html?lang=${state.lang}">${t('Open Grip Lab V3.1', '打开夹爪测试台 V3.1')}</a>${video()}</div>`
 }
 
 // A nominal cross-section from the model. The image is a diagram, not a measurement.

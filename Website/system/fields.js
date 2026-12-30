@@ -192,7 +192,7 @@ export function panel({ c, tab, t, model, hasCustom, icon, torqueUnit }) {
           num('camera.fps', t('Frame rate', '帧率'), 'fps'),
           num('camera.pixelError', t('Detection error', '检测误差 ±'), 'px'),
         ) +
-        `<button data-act="cal" class="soft wide">${icon('camera', 17)}${t('Calibrate from image or camera', '用图片或摄像头标定')}</button>` +
+        `<button data-act="cal" class="soft wide">${icon('camera', 17)}${t('Calibrate & measure from image', '照片或摄像头 · 标定与测量')}</button>` +
         more(
           t('Optical centre & requirements', '光轴位置与识别要求'),
           grid(

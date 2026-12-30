@@ -154,6 +154,15 @@ const stock = Object.fromEntries(
     read('CAD/Modular/' + k + '/right.stl').toString('base64'),
   ]),
 )
+const searchWorker = (
+  await build({
+    entryPoints: ['Website/system/search-worker.js'],
+    bundle: true,
+    minify: true,
+    write: false,
+    target: 'es2022',
+  })
+).outputFiles[0].text
 const systemJS = (
   await build({
     entryPoints: ['Website/system/app.js'],
@@ -162,7 +171,10 @@ const systemJS = (
     write: false,
     legalComments: 'inline',
     target: 'es2022',
-    define: { G_STOCK: JSON.stringify(stock) },
+    define: {
+      G_STOCK: JSON.stringify(stock),
+      G_SEARCH_WORKER: JSON.stringify(searchWorker),
+    },
   })
 ).outputFiles[0].text
 const css =
@@ -172,7 +184,9 @@ const css =
       'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
       'font/woff2',
     ),
-  ) + read('Website/system/calibrate.css', 'utf8')
-const systemHTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Test custom gripper geometry, dual rotary motors, camera coverage and pick-and-place tasks locally."><title>Grip Lab · V3</title><style>${css}</style></head><body><div id="app"></div><noscript>Enable JavaScript to run Grip Lab.</noscript><script>${systemJS.replaceAll('</script', '<\\/script')}</script></body></html><!-- ${licenses.replaceAll('--', '- -')} -->`
+  ) +
+  read('Website/system/calibrate.css', 'utf8') +
+  read('Website/system/finder.css', 'utf8')
+const systemHTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Test custom gripper geometry, dual rotary motors, camera coverage and pick-and-place tasks locally."><title>Grip Lab · V3.1</title><style>${css}</style></head><body><div id="app"></div><noscript>Enable JavaScript to run Grip Lab.</noscript><script>${systemJS.replaceAll('</script', '<\\/script')}</script></body></html><!-- ${licenses.replaceAll('--', '- -')} -->`
 emit('dist/system.html', systemHTML)
 emit(dir + 'system.html', systemHTML)

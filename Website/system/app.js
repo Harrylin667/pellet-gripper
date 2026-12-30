@@ -26,12 +26,13 @@ import {
   Focus,
   Layers3,
 } from 'lucide'
-import { preset, checked, get, set } from './config.js'
+import { preset, examples, checked, get, set } from './config.js'
 import { evaluate, poseAt } from './engine.js'
 import { loadStock, saveProject, readProject, binaryStl } from './project.js'
 import { createScene } from './scene.js'
 import { openCalibration } from './calibrate.js'
 import { meshDialog } from './import.js'
+import { createFinder } from './finder.js'
 import { panel } from './fields.js'
 import { names, report, method, cause } from './report.js'
 const $ = (s) => document.querySelector(s),
@@ -77,13 +78,15 @@ const t = (en, cn) => (zh ? cn : en)
 const stocks = Object.fromEntries(
   Object.entries(G_STOCK).map(([id, s]) => [id, loadStock(s)]),
 )
-let c = preset(),
+const initial = query.get('example')
+let example = Object.hasOwn(examples, initial) ? initial : 'cap',
+  c = preset(example),
   tab = 'task',
   view = 'iso',
   scene,
+  finder,
   result,
   unit = 'N',
-  example = 'cap',
   position = 0,
   start = 0,
   raf = 0,
@@ -125,12 +128,13 @@ function shell() {
     'Grip Lab · Dual-motor test bench',
     'Grip Lab · 双电机夹爪测试台',
   )
+  finder?.reset()
   if (scene) {
     stop()
     scene.dispose()
   }
   $('#app').innerHTML =
-    `<header><div class="wrap top"><div class="brand">${brand}Grip Lab <span>V3</span></div>
+    `<header><div class="wrap top"><div class="brand">${brand}Grip Lab <span>V3.1</span></div>
  <div class="nav"><a href="index.html?lang=${zh ? 'zh' : 'en'}#modular">V2.2 ${icon('external', 15)}</a>
  ${button('lang', zh ? 'EN' : '中文', 'swaplang')}
  ${button('open', icon('open', 17) + '<span>' + t('Open', '打开') + '</span>', '', t('Open a project', '打开项目'))}
@@ -158,7 +162,7 @@ function shell() {
         .join('')}</nav>
       <form id="fields"></form>
       <div id="invalid" role="alert"></div>
-      <div class="runrow">${button('run', icon('play', 16) + t('Test setup', '运行测试'), 'primary wide')}<small>${t('Estimates refresh on edit. No hardware commands.', '修改参数自动预检，不会向设备发送指令。')}</small></div>
+      <div class="runrow"><div class="run-actions">${button('run', icon('play', 16) + t('Test setup', '运行测试'), 'primary')}${button('search', icon('system', 16) + t('Find a setup', '筛选方案'), 'soft')}</div><small>${t('Estimates refresh on edit. No hardware commands.', '修改参数自动预检，不会向设备发送指令。')}</small></div>
     </aside>
     <div class="visual">
      <section class="stage">
@@ -170,13 +174,14 @@ function shell() {
      <div class="card verdict" id="verdict"></div>
     </div>
   </div>
+  <section id="finder" class="card" hidden aria-labelledby="finder-title"></section>
   <div class="section-title row"><h2>${t('Test results', '测试结果')}</h2><div class="row">${button('report', icon('export', 16) + t('Report', '导出报告'), 'link')}${button('print', t('Print / PDF', '打印 / PDF'), 'soft')}</div></div>
   <p id="summary"></p><p id="record"></p>
   <section id="checks"></section>
   <section id="sweep" class="card"></section>
   ${method(t)}
  </main>
- <footer class="wrap"><div>Grip Lab · V3.0</div><a href="https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2/Website/system" target="_blank" rel="noopener">GitHub ${icon('external', 15)}</a></footer>
+ <footer class="wrap"><div>Grip Lab · V3.1</div><a href="https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2/Website/system" target="_blank" rel="noopener">GitHub ${icon('external', 15)}</a></footer>
  <input id="project" hidden type="file" accept=".json">`
   $('#example').value = example
   $('#project').onchange = openProject
@@ -188,6 +193,17 @@ function shell() {
     e.preventDefault()
     test()
   }
+  finder = createFinder($('#finder'), {
+    stocks,
+    t,
+    icon,
+    file,
+    apply: (next) => {
+      change(next, true, true)
+      if (view === 'camera') chooseView('fit')
+      $('.visual').scrollIntoView({ block: 'nearest' })
+    },
+  })
   scene = createScene($('#canvas'))
   if (scene.plan && view === 'iso') view = 'top'
   fields()
@@ -278,7 +294,8 @@ function play(reset) {
   }
   raf = requestAnimationFrame(tick)
 }
-function update() {
+function update(keepSearch = false) {
+  if (!keepSearch) finder.reset()
   clearTimeout(pending)
   pending = 0
   stop()
@@ -358,7 +375,7 @@ function update() {
   chooseView(view)
   $('#verdict').setAttribute('data-status', result.status)
 }
-function change(next, reload = true) {
+function change(next, reload = true, keepSearch = false) {
   try {
     c = checked(next)
   } catch (e) {
@@ -374,10 +391,12 @@ function change(next, reload = true) {
   example = 'custom'
   notify('')
   if (reload) fields()
-  update()
+  update(keepSearch)
 }
 function invalid(msg) {
+  finder.reset()
   clearTimeout(pending)
+  pending = 0
   stop()
   error = true
   document.body.classList.add('invalid')
@@ -408,7 +427,7 @@ function applyInputs() {
 function test() {
   if (pending) applyInputs()
   if (error) return $('#fields').reportValidity()
-  update()
+  update(true)
   $('.visual').scrollIntoView({ block: 'nearest' })
   if (result.status === 'pass') play(true)
   else $('#verdict').scrollIntoView({ block: 'nearest' })
@@ -566,6 +585,12 @@ function dispatch(id) {
     combined.set(right, left.length)
     return file('griplab-pair.stl', binaryStl(combined), 'model/stl')
   }
+  if (id === 'search') {
+    if (pending) applyInputs()
+    if (error) return $('#fields').reportValidity()
+    stop()
+    return finder.start(c)
+  }
   if (error && id !== 'run') return
   if (id === 'save')
     file(
@@ -577,9 +602,21 @@ function dispatch(id) {
   if (id === 'fit') chooseView('fit')
   if (id === 'play') play(false)
   if (id === 'cal')
-    openCalibration(c, t, (patch) => {
-      change({ ...c, camera: { ...c.camera, ...patch, enabled: true } })
+    openCalibration(c, t, (patch, partPatch, demo) => {
+      if (partPatch) tab = 'task'
+      change({
+        ...c,
+        part: { ...c.part, ...partPatch },
+        camera: { ...c.camera, ...patch, enabled: true },
+      })
       chooseView('camera')
+      if (demo)
+        notify(
+          t(
+            'Practice image applied. Calibrate again with your own camera before testing a real setup.',
+            '已使用示例图。测试实际设备时，请用自己的摄像头重新标定。',
+          ),
+        )
     })
   if (id === 'copy') change({ ...c, right: { ...c.left } })
   if (id === 'batch' || id === 'angles') batch(id === 'angles')
@@ -601,7 +638,7 @@ function dispatch(id) {
       JSON.stringify(
         {
           type: 'Grip Lab feasibility screen',
-          version: '3.0',
+          version: '3.1',
           generated: new Date().toISOString(),
           note: 'Kinematic and static estimates, no physical validation. See Website/system for assumptions.',
           config: c,
@@ -609,6 +646,7 @@ function dispatch(id) {
           result,
           summary: result.problems.map((i) => cause(t, i, result)),
           placementTests: rows,
+          setupSearch: finder.snapshot(),
         },
         null,
         2,
@@ -676,3 +714,9 @@ document.addEventListener('input', (e) => {
   }
 })
 shell()
+
+if (query.get('demo') === 'measure') {
+  navigateTab('camera')
+  dispatch('cal')
+  $('#cal-demo').click()
+} else if (query.get('search') === '1') finder.start(c)

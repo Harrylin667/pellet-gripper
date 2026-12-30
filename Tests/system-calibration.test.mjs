@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { estimateCalibration } from '../Website/system/calibrate.js'
+import {
+  estimateCalibration,
+  measurePart,
+} from '../Website/system/calibrate.js'
 import { preset } from '../Website/system/config.js'
 import { vision } from '../Website/system/engine.js'
 
@@ -77,4 +80,77 @@ test('Calibration rejects out-of-frame points, invalid lengths and impossible ca
   bad({ b: [10, 20] }, 'short')
   bad({ mm: 10000 }, 'fov')
   bad({ mm: 0.01 }, 'fov')
+})
+
+test('The part ruler uses the reference scale without inferring a position by default', () => {
+  const { pixelsPerMm } = estimateCalibration(sample)
+  const m = {
+    width: 640,
+    height: 360,
+    pixelsPerMm,
+    a: [230, 120],
+    b: [320, 240],
+  }
+  assert.deepEqual(measurePart(m), { width: 25 })
+  assert.deepEqual(measurePart({ ...m, a: m.b, b: m.a }), { width: 25 })
+  assert.deepEqual(
+    measurePart({
+      ...m,
+      width: 1280,
+      height: 720,
+      pixelsPerMm: 2 * pixelsPerMm,
+      a: [460, 240],
+      b: [640, 480],
+    }),
+    { width: 25 },
+  )
+})
+
+test('Opt-in midpoint follows the optical axis and the right/down X/Z convention', () => {
+  const axis = { x: -10, z: 60 }
+  const m = {
+    width: 640,
+    height: 360,
+    pixelsPerMm: 6,
+    a: [248, 180],
+    b: [392, 180],
+    axis,
+  }
+  assert.deepEqual(measurePart(m), { width: 24, ...axis })
+  assert.deepEqual(measurePart({ ...m, a: [308, 150], b: [452, 150] }), {
+    width: 24,
+    x: 0,
+    z: 55,
+  })
+  assert.deepEqual(measurePart({ ...m, a: [188, 210], b: [332, 210] }), {
+    width: 24,
+    x: -20,
+    z: 65,
+  })
+})
+test('Part measurement rejects incomplete, undersampled and out-of-range marks', () => {
+  const m = {
+    width: 640,
+    height: 360,
+    pixelsPerMm: 6,
+    a: [248, 180],
+    b: [392, 180],
+  }
+  const bad = (args, message) =>
+    assert.throws(() => measurePart({ ...m, ...args }), { message })
+  bad({ a: undefined }, 'point')
+  bad({ a: [0, 361] }, 'point')
+  bad({ b: [255, 180] }, 'short')
+  bad({ width: 0 }, 'resolution')
+  for (const pixelsPerMm of [0, Infinity, NaN, -6])
+    bad({ pixelsPerMm }, 'scale')
+  for (const pixelsPerMm of [0.1, 1000]) bad({ pixelsPerMm }, 'size')
+  for (const axis of [
+    { x: 501, z: 10 },
+    { x: 0, z: -1 },
+    { x: 0, z: 1001 },
+    null,
+    {},
+  ])
+    bad({ axis }, 'position')
 })

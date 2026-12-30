@@ -187,6 +187,45 @@ dialog.calibrate::backdrop {
 .calibrate p.cal-note {
   font-size: 12px;
 }
+.calibrate #cal-measure {
+  color: var(--blue);
+  background: #edf5ff;
+}
+.calibrate #cal-measure[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.calibrate #cal-part {
+  border-radius: 14px;
+  padding: 12px;
+  background: #fafafa;
+  display: grid;
+  gap: 8px;
+}
+.calibrate #cal-instruction,
+.calibrate #cal-width {
+  font-size: 14px;
+  font-weight: 560;
+  color: #714502;
+}
+.calibrate #cal-width.cal-error {
+  color: var(--danger);
+}
+.calibrate #cal-part label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.calibrate #cal-position {
+  appearance: auto;
+  accent-color: var(--blue);
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
 @media (max-width: 440px) {
   .calibrate button {
     padding: 0 11px;
@@ -202,5 +241,20 @@ dialog.calibrate::backdrop {
   }
   .calibrate .cal-stage {
     min-height: 95px;
+  }
+}
+
+.calibrate #cal-demo {
+  color: var(--blue);
+  background: #edf5ff;
+}
+.calibrate #cal-guide {
+  color: #095baf;
+  font-weight: 540;
+}
+@media (max-width: 430px) {
+  .calibrate .cal-sources button {
+    font-size: 12px;
+    padding-inline: 8px;
   }
 }
