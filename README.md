@@ -4,9 +4,13 @@
 
 **[Live demo](https://harrylin667.github.io/pellet-gripper/) · [2D replay](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [简体中文](README_CN.md) · [Studio 01 design brief](DESIGN_PROMPT.md) · [Engineering handoff](CODEX_HANDOFF.md) · [Offline demo ZIP](https://github.com/Harrylin667/pellet-gripper/archive/refs/heads/gh-pages.zip) · [Course footage](Prototype/cycle.mp4) · [Engineering report](Documentation/Gripper-Engineering-Report.pdf) · [Drawing](CAD/scoops.pdf) · [Run the demo](#run-the-demo)
 
-## Grip Lab V3.1 · Test a dual-motor gripper
+## Grip Lab V3.2 · Test a dual-motor gripper
 
 **[Open the bench](https://harrylin667.github.io/pellet-gripper/system.html?lang=en)** · [2D view](https://harrylin667.github.io/pellet-gripper/system.html?lang=en&view=plan) · [Import guide, equations and tests](Website/system/)
+
+**[Scan three sample parts](https://harrylin667.github.io/pellet-gripper/system.html?lang=en&demo=scan)** · [Print the A4 scale card](https://harrylin667.github.io/pellet-gripper/scale-card.pdf) · [Log a bench trial](https://harrylin667.github.io/pellet-gripper/system.html?lang=en&demo=bench)
+
+Select the blue rectangle to estimate its footprint and angle from a synthetic overhead image. For your own photo, place a reference at the level of the part’s top face. Use separated, high-contrast shapes on a plain surface. Round outlines are treated as upright cylinders. Check the scale and enter height, mass and friction before testing one selected part. Manually record real outcomes under the same setup to compare the prediction with actual grasps. The last 500 trials across all setups stay in this browser when local storage is available. Export a CSV per setup for a durable record.
 
 Choose a part and a task. Enter the working specifications of two rotary drives and an overhead camera, or calibrate with a known length in a photograph. Load your own fingers as STL or OBJ files. Everything is computed in the browser. The report covers field of view, first contact, the weaker drive, required torque, load and cycle time.
 

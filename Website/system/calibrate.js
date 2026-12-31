@@ -1,3 +1,4 @@
+import { connectSource } from './frame-source.js'
 import { limits } from './config.js'
 
 const within = (n, [low, high]) => Number.isFinite(n) && n >= low && n <= high
@@ -190,6 +191,10 @@ export function openCalibration(c, t, onApply) {
       'Camera unavailable. Check permission or use a local image.',
       '摄像头不可用。请检查权限，或改用本地图像。',
     ),
+    heif: t(
+      'This browser could not decode the HEIC image. Export as JPEG or use the camera.',
+      '浏览器未能解码 HEIC 照片，请导出 JPEG 或直接使用摄像头。',
+    ),
     file: t(
       'Use a readable PNG, JPEG or WebP up to 16 MiB.',
       '请选择可读取的 PNG、JPEG 或 WebP 文件，大小不超过 16 MiB。',
@@ -202,7 +207,7 @@ export function openCalibration(c, t, onApply) {
     <button id="cal-close" aria-label="${t('Close', '关闭')}">×</button></div>
     <p>${t('Use a full frame from a camera facing straight down. Mark both ends of a known length at the height of the workpiece top.', '使用垂直俯拍的完整画面。在与工件顶面等高的平面上，点选一段已知长度的两个端点。')}</p>
     <div class="cal-sources">
-      <input id="cal-file" type="file" hidden accept="image/png,image/jpeg,image/webp">
+      <input id="cal-file" type="file" hidden accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif">
       <button id="cal-choose">${t('Choose image', '选择照片')}</button>
       <button id="cal-start">${t('Start camera', '打开摄像头')}</button>
       <button id="cal-demo">${t('Practice image', '试用示例图')}</button>
@@ -234,9 +239,7 @@ export function openCalibration(c, t, onApply) {
   </div>`
   document.body.append(dialog)
   const el = (id) => dialog.querySelector('#cal-' + id)
-  const file = el('file'),
-    canvas = el('preview'),
-    video = el('video'),
+  const canvas = el('preview'),
     length = el('mm')
   const ctx = canvas.getContext('2d')
   const buffer = document.createElement('canvas')
@@ -245,9 +248,7 @@ export function openCalibration(c, t, onApply) {
     measure = el('measure'),
     position = el('position'),
     output = el('width')
-  let generation = 0,
-    stream = null,
-    frame = null,
+  let frame = null,
     patch = null,
     points = [],
     endpoints = [],
@@ -256,21 +257,19 @@ export function openCalibration(c, t, onApply) {
     cursor = null,
     savedLength = null,
     disposed = false
-  const active = (g) => g === generation && !disposed && dialog.open
-  const message = (text, bad = false) => {
+  const source = connectSource({
+    dialog,
+    el,
+    t,
+    clear,
+    still,
+    message,
+    issues,
+    camera: c.camera,
+  })
+  function message(text, bad = false) {
     result.textContent = text
     result.classList.toggle('cal-error', bad)
-  }
-  function stopSource() {
-    generation++
-    video.onerror = null
-    const old = stream
-    stream = null
-    old?.getTracks().forEach((track) => track.stop())
-    video.srcObject = null
-    video.hidden = true
-    el('capture').hidden = el('capture').disabled = true
-    el('start').textContent = t('Start camera', '打开摄像头')
   }
   function setMode(enabled) {
     measuring = enabled
@@ -300,7 +299,7 @@ export function openCalibration(c, t, onApply) {
       : t('Apply calibration', '应用标定')
   }
   function clear() {
-    stopSource()
+    const generation = source.stop()
     if (savedLength !== null) length.value = savedLength
     savedLength = null
     el('guide').hidden = true
@@ -433,14 +432,14 @@ export function openCalibration(c, t, onApply) {
       message(issues[e.message] || issues.file, true)
     }
   }
-  function still(source, w, h, fps) {
+  function still(image, w, h, fps) {
     if (!validFrame(w, h)) throw Error('resolution')
     // Keep a bounded drawing surface. Calibration uses the full dimensions.
     const ratio = 1600 / Math.max(w, h)
     canvas.width = buffer.width = Math.max(1, Math.round(w * ratio))
     canvas.height = buffer.height = Math.max(1, Math.round(h * ratio))
-    buffer.getContext('2d').drawImage(source, 0, 0, buffer.width, buffer.height)
-    stopSource()
+    buffer.getContext('2d').drawImage(image, 0, 0, buffer.width, buffer.height)
+    source.stop()
     frame = { width: w, height: h }
     if (within(fps, limits.camera.fps)) frame.fps = fps
     dims.textContent =
@@ -510,91 +509,6 @@ export function openCalibration(c, t, onApply) {
     el('guide').hidden = false
     const target = practiceFrame(c.part.shape)
     still(target, target.width, target.height)
-  }
-  el('choose').onclick = () => {
-    if (stream || !el('capture').hidden) clear()
-    file.click()
-  }
-  file.onchange = async () => {
-    const src = file.files[0]
-    if (!src) return
-    file.value = ''
-    const g = clear()
-    let bitmap
-    try {
-      if (
-        !['image/png', 'image/jpeg', 'image/webp'].includes(src.type) ||
-        src.size > 16 * 1024 * 1024
-      )
-        throw Error('file')
-      bitmap = await createImageBitmap(src)
-      if (active(g)) still(bitmap, bitmap.width, bitmap.height)
-    } catch (e) {
-      if (active(g))
-        message(
-          e.message === 'resolution' ? issues.resolution : issues.file,
-          true,
-        )
-    } finally {
-      bitmap?.close()
-    }
-  }
-  function cameraError() {
-    clear()
-    message(issues.camera, true)
-  }
-  el('start').onclick = async () => {
-    if (!el('capture').hidden) {
-      clear()
-      return
-    }
-    const g = clear()
-    el('start').textContent = t('Stop camera', '关闭摄像头')
-    el('capture').hidden = false
-    message(t('Waiting for camera permission…', '正在等待相机授权…'))
-    try {
-      const acquired = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: c.camera.width },
-          height: { ideal: c.camera.height },
-        },
-        audio: false,
-      })
-      if (!active(g)) {
-        acquired.getTracks().forEach((track) => track.stop())
-        return
-      }
-      stream = acquired
-      video.onerror = () => {
-        if (active(g)) cameraError()
-      }
-      for (const track of stream.getVideoTracks())
-        track.addEventListener('ended', video.onerror, { once: true })
-      el('empty').hidden = true
-      video.hidden = false
-      video.muted = true
-      video.srcObject = acquired
-      await video.play()
-      if (active(g)) {
-        el('capture').disabled = false
-        message(
-          t(
-            'Freeze this frame to mark points.',
-            '先截取画面，再标记两个端点。',
-          ),
-        )
-      }
-    } catch {
-      if (active(g)) cameraError()
-    }
-  }
-  el('capture').onclick = () => {
-    try {
-      const settings = stream.getVideoTracks()[0].getSettings()
-      still(video, video.videoWidth, video.videoHeight, settings.frameRate)
-    } catch {
-      cameraError()
-    }
   }
   function destroy() {
     if (disposed) return

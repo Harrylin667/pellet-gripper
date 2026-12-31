@@ -4,9 +4,15 @@ Lixun Lin · 香港理工大学工业及系统工程学系 · ISE2117
 
 **[在线演示](https://harrylin667.github.io/pellet-gripper/) · [二维实验回放](https://harrylin667.github.io/pellet-gripper/?view=plan#lab)** · [English](README.md) · [Studio 01 设计与交接提示词](DESIGN_PROMPT.md) · [开发交接与验收](CODEX_HANDOFF.md) · [实拍视频](Prototype/cycle.mp4) · [工程报告](Documentation/Gripper-Engineering-Report.pdf)
 
-## Grip Lab V3.1 · 双电机夹爪测试台
+## Grip Lab V3.2 · 双电机夹爪测试台
 
 **[进入中文测试台](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh)** · [轻量俯视版](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&view=plan) · [建模、选型和验证说明](Website/system/)
+
+**[从照片识别工件](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&demo=scan)** · [下载 A4 标定卡](https://harrylin667.github.io/pellet-gripper/scale-card.pdf) · [记录实物试验](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&demo=bench)
+
+[![从俯拍示例图识别三个工件并对蓝色方块预检](Documentation/Grip-Lab-v32-scan.jpg)](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&demo=scan)
+
+先点合成示例中的蓝色方块，查看尺寸、偏角和当前夹指的预检结果。换成实拍时，让参照物与工件顶面等高，核对高度、质量和摩擦系数。圆形轮廓按直立圆柱计算，小球请用原版双铲实验。每次实物试抓后可以记录结果，核对预检是否符合实际。记录按配置分组，保存在当前浏览器中，可分组导出 CSV。
 
 [![双电机测试台与圆柱搬运示例](Documentation/Grip-Lab-v3.jpg)](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh)
 

@@ -1,6 +1,21 @@
-# Grip Lab V3.1 · 双电机夹爪测试台
+# Grip Lab V3.2 · 双电机夹爪测试台
 
 [打开中文测试台](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh) · [English](https://harrylin667.github.io/pellet-gripper/system.html?lang=en) · [2D](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&view=plan) · [示例右指](../../CAD/Modular/flat/right.stl)
+
+## 用一张照片预检，再用实物验证
+
+[试用三工件示例](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&demo=scan) · [下载 A4 标定卡](https://harrylin667.github.io/pellet-gripper/scale-card.pdf) · [打开试验记录](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&demo=bench)
+
+[![识别合成图中的蓝色方块](../../Documentation/Grip-Lab-v32-scan.jpg)](https://harrylin667.github.io/pellet-gripper/system.html?lang=zh&demo=scan)
+
+1. **先练习识别。** 点选合成图里的蓝色方块。绘图尺寸为 26 × 18 mm，偏角 45°。点击「带入抓取测试」，检查电机、夹指和任务，再试「筛选方案」。拟合度衡量外轮廓和理想形状的吻合程度，不能当作抓取成功率。
+2. **准备实拍。** 在「相机」填入镜头到桌面的高度。用均匀照明和纯色背景，保持相机垂直俯拍，工件彼此分开并留出背景边缘。选「识别工件」后可传入 JPEG、PNG 或 WebP 照片，单张最多 16 MiB。HEIC、HEIF 依赖浏览器解码，不支持时请转为 JPEG。也可授权摄像头并截取一帧。图像只在本页处理，冻结画面或关闭窗口会停止相机。
+3. **标定比例。** 将 [PDF](../../CAD/Modular/bench/scale-card.pdf) 按 A4 原尺寸 100% 打印，关闭适应纸张选项，用尺检查 100 mm 复核线。按虚线裁下 20 或 40 mm 的圆形参照片，垫至与工件顶面等高，两者同时入镜。在图中选中待测工件，再选「图中已知尺寸的参照物」，选另一个圆并填入实测直径。也可用「点选标尺两端」依次点选两个圆点中心，输入复核后的间距（标称 80 mm）。已知镜头参数时可直接用水平视场角估算。改变焦距、裁剪或拍摄高度后要重新标定。
+4. **核对工件。** 圆形按直立圆柱测直径，矩形按长边和短边测量，正六角柱测对边宽。手动填写高度、质量和摩擦系数。默认保留夹具中设定的位置。仅在镜头中心已对齐、画面向右为 +X 且向下为 +Z 时勾选「采用图中位置」。图像偏心、透视、阴影和侧壁都可能改变读数。请用卡尺抽查尺寸。若轮廓不完整、太小或被误分割，调整阈值或重拍，也可以手动填尺寸。
+5. **保存同一套配置。** 预检只计算选中的一个外轮廓。相邻障碍物、内部孔洞、球体及堆叠件不在模型内。双铲收集小球请看 [原型实验](https://harrylin667.github.io/pellet-gripper/?lang=zh)。保存项目 JSON 以便日后恢复参数和夹指。重拍后的尺寸小数、位置或角度变化都可能形成另一组记录。
+6. **每次抓取记一次。** 在同一页展开「实物试验记录」，可选填用时和备注，再点成功、滑落、未夹到、卡住或碰撞、超时。成功需在规定时间内完成整个任务。可以撤销最近一次。实测成功率按当前配置的全部记录统计，预测不符只比较预检明确通过或失败的记录。待复核单列。实际结果由操作者记录，网站不会驱动电机或自动判断实物是否成功。
+
+所有配置合计在当前浏览器保留最近 500 条记录，以参数和左右夹指网格的指纹分组。浏览器禁用存储时只在当前页面暂存。更换设备、清除站点数据或关闭临时页面前，导出当前配置 CSV 保存明细和备注。项目 JSON 不含试验历史。报告 JSON 包含当前配置的实测汇总和仍匹配的图像测量数据，修改尺寸、姿态或相机设置后旧测量数据会移除。
 
 ## 快速体验
 
@@ -44,7 +59,7 @@
 - 世界坐标用 mm。桌面 Y = 0，+Y 朝上，+Z 由转轴朝向指尖，右指位于 +X。两轴均平行 Y，在 Z = 0、X = ±轴距的一半。转轴原点固定在世界坐标中，改变轴距后要复核零度安装位置。
 - 支持单指镜像、左右独立文件、含两指的单文件。最后一种模式以 X = 0 分开，三角面不能跨中面。左右文件可分别选择单位、向上轴、翻转、偏航和位移。自动对齐只提供初值，务必用装配尺寸核对。
 - 每份文件不超过 8 MiB 和 50,000 个三角面。支持二进制或 ASCII STL，以及三角面或平面凸四边形 OBJ。请优先使用封闭、不自交、法向一致的三角网格。边配对检查不能排除所有实体错误。模型的轴向、安装点、单位均需人工确认。
-- 页面内的文件、照片和相机帧只在本机浏览器处理。摄像头需要浏览器授权，建议使用 HTTPS 或 localhost。保存的项目 JSON 含当前配置，选中自定义模型时还含转换后的左右网格。报告 JSON 只含配置、几何摘要、判断和当前对比数据。导出前留意模型与参数的保密性。页面不向电机发指令。
+- 页面内的文件、照片和相机帧只在本机浏览器处理。摄像头需要浏览器授权，建议使用 HTTPS 或 localhost。保存的项目 JSON 含当前配置，选中自定义模型时还含转换后的左右网格。报告 JSON 含配置、几何摘要、判断、当前对比和试验汇总等，不包含照片或备注。导出前留意模型与参数的保密性。页面不向电机发指令。
 
 ## Assumptions and equations
 
@@ -54,7 +69,7 @@ V3 screens one upright, stationary workpiece between two independently controlle
 - **Geometry** — Clip mesh triangles to the part's height. Solve for first contact along each angular sweep against the circle or polygon. Test whether the two sets of first-contact heights intersect. Check table intrusion, closure reserve and finger interference. Interference between fingers uses steps of at most 0.5° with a computation limit. Thin features can be missed. A gap below 0.2° from the closing stop, an open mesh or an incomplete interference test requires review. Check brackets, fasteners and the surrounding workspace separately.
 - **Forces** — In N, available force on each side is approximated by `10 η τ / r` with working torque in N·cm, efficiency as a fraction and full contact radius in mm. Use the weaker drive. With minimum alignment cosine `b` between the contact chord and the respective object normals, use `μv = sqrt((1 + μ²)b² − 1)`. Corners use a bisector. Negative radicands, off-centre contact lines or incompatible contact heights call for review. For a lift, require `S max(Fmin, m ((g + ay) / (2 μv) + ax))` per side in SI units. For grip only use `S Fmin`. The mass ceiling inverts this force calculation. It excludes carriage capacity, drive heating, part damage and dynamic stability.
 - **Time** — One image frame, closing, lift, horizontal motion, lowering and opening are counted as applicable. The trajectory uses `10u³ − 15u⁴ + 6u⁵`. A stroke of length d takes at least `max(1.875 d / vmax, sqrt((10 / sqrt(3)) d / amax))`. For an angular stroke in degrees the minimum loaded speed is `1.875 Δθ / (6 T)` rpm, where T is the remaining time for a single closure after image capture, external moves and any matching reopening. The model excludes computational latency, motor acceleration limits, settling, dwell and the return to the next pickup.
-- **Interpretation** — Passing means the configured nominal checks passed. The preview prescribes the motion. It does not solve frictional dynamics, test a controller, detect an object in the scene, or establish reliable hardware operation. Bench trials should independently check clearance, torque under load, actual position error, slip and repeatability.
+- **Interpretation** — Passing means the configured nominal checks passed. The preview prescribes the motion. The optional image tool fits a single selected outline from a still frame. The motion preview does not solve frictional dynamics, test a controller, track a moving object or establish reliable hardware operation. Bench trials should independently check clearance, torque under load, actual position error, slip and repeatability.
 
 ## Reproduce
 
@@ -68,3 +83,5 @@ python3 -m http.server 4173 --bind 127.0.0.1 -d dist/site
 ```
 
 Open [the local bench](http://127.0.0.1:4173/system.html?lang=zh). The standalone `dist/system.html` can also run offline. For the optional browser test use `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium` and `node Tests/system.cjs`. Run `node Tests/system-finder.cjs` for the V3.1 search and measurement workflow. It includes a cancelled search, browsers without workers and stale result invalidation. The original test loads the deployable HTML and exercises input validation, calibration from synthetic imagery, STL and project round trips, both comparison tables, downloads, printing, mobile layouts, WebGL and 2D mode.
+
+Run `node Tests/system-scan.cjs` for the image-to-test workflow, scale card download, simulated camera lifecycle, bench history and CSV export. The unit tests include 360 ideal synthetic frames with subpixel centre shifts, multiple sizes and rotations. Width and centre checks use a 1 px tolerance and non-circular yaw checks use 1° modulo symmetry. These bounds apply only to the synthetic cases. Physical measurement and grasp repeatability require separate bench validation. To regenerate the calibration PDF, install Python 3 with ReportLab and run `python3 CAD/Modular/bench/scale-card.py` before rebuilding the site.

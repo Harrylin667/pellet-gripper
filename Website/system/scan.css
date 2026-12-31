@@ -1,0 +1,311 @@
+.scan-link {
+  min-height: 24px;
+  white-space: nowrap;
+}
+.scan-dialog {
+  padding: 26px;
+  width: min(1020px, calc(100vw - 26px));
+  max-width: none;
+  max-height: 94dvh;
+  border: none;
+  border-radius: 26px;
+  box-shadow: 0 22px 100px #19243936;
+  font: inherit;
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.scan-dialog::backdrop {
+  background: #141a2566;
+  backdrop-filter: blur(8px);
+}
+.scan-dialog [hidden] {
+  display: none !important;
+}
+.scan-dialog :is(small, p) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.scan-dialog h2 {
+  font-size: 26px;
+}
+.scan-dialog .scan-intro {
+  margin: 4px 0 20px;
+}
+.scan-dialog .scan-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(312px, 1fr);
+  gap: 26px;
+}
+.scan-dialog .scan-sources,
+.scan-dialog #sc-picks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.scan-dialog .scan-sources button {
+  font-size: 13px;
+  height: 36px;
+}
+#sc-demo {
+  margin-left: auto;
+}
+.scan-stage {
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  min-height: 260px;
+  background: #eef0f4;
+  overflow: hidden;
+  margin: 14px 0 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scan-stage :is(canvas, video) {
+  width: auto;
+  max-width: 100%;
+  max-height: 43vh;
+  object-fit: contain;
+  touch-action: manipulation;
+  display: block;
+}
+#sc-empty {
+  text-align: center;
+  color: #898992;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+#sc-empty p {
+  font-weight: 570;
+  font-size: 16px;
+  color: #555961;
+}
+.scan-meta {
+  font-size: 12px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.scan-meta label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#sc-threshold {
+  width: 93px;
+  appearance: auto;
+  accent-color: var(--blue);
+}
+#sc-level {
+  min-width: 22px;
+}
+#sc-picks {
+  margin: 15px 0 10px;
+  max-height: 130px;
+  overflow: auto;
+}
+#sc-picks button {
+  padding: 7px 13px 7px 9px;
+  background: #f2f3f6;
+  border-radius: 20px;
+  font-size: 13px;
+}
+#sc-picks span {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  background: #e5e7ed;
+  font-size: 12px;
+  border-radius: 50%;
+}
+#sc-picks button[aria-pressed='true'] {
+  background: #e8f3ff;
+  color: #0659ad;
+}
+#sc-picks button[aria-pressed='true'] span {
+  color: white;
+  background: #076bd6;
+}
+.scan-dialog #sc-hint {
+  color: #3b4149;
+  margin-top: 8px;
+}
+.scan-dialog .sc-privacy {
+  font-size: 12px;
+  display: block;
+  margin-top: 9px;
+}
+.scan-dialog .scan-right {
+  min-width: 0;
+  display: grid;
+  gap: 11px;
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scan-heading {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.scan-heading h3 {
+  font-size: 16px;
+}
+.scan-dialog .scan-heading small {
+  font-size: 12px;
+}
+.scan-dialog .sc-note {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.sc-physical {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.sc-physical .measure {
+  padding: 0 9px;
+}
+.sc-physical .measure input {
+  min-width: 0;
+}
+#sc-length {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#sc-length button {
+  white-space: nowrap;
+}
+#sc-readout {
+  padding: 13px 15px;
+  background: #ecf5ff;
+  border-radius: 14px;
+  color: #075aaa;
+  font-size: 14px;
+}
+#sc-readout strong {
+  display: block;
+  font-size: 23px;
+  font-weight: 610;
+  letter-spacing: -0.03em;
+  margin-top: 4px;
+}
+#sc-readout p,
+#sc-readout small {
+  font-size: 12px;
+  color: #33638a;
+}
+.scan-dialog .sc-warn,
+#sc-hint.sc-warn,
+#sc-readout.sc-warn {
+  color: var(--warn);
+  background: #fff4df;
+  border-radius: 12px;
+  padding: 12px;
+}
+.sc-option {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.sc-option input {
+  appearance: auto;
+  accent-color: #0066ce;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+}
+.scan-dialog #sc-centre {
+  font-size: 12px;
+  margin-top: -6px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .scan-dialog {
+    padding: 18px;
+    border-radius: 20px;
+  }
+  .scan-dialog .scan-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .scan-dialog .scan-right {
+    border-top: 1px solid var(--line);
+    border-left: none;
+    padding: 16px 0 0;
+  }
+  .scan-dialog .scan-intro {
+    margin-bottom: 12px;
+  }
+  .scan-dialog .scan-sources {
+    gap: 7px;
+  }
+  .scan-dialog .scan-sources button {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .scan-dialog button#sc-demo {
+    padding: 0;
+  }
+  .scan-stage {
+    min-height: 140px;
+    margin-top: 9px;
+  }
+  .scan-dialog h2 {
+    font-size: 22px;
+  }
+  .scan-meta {
+    gap: 4px;
+  }
+  #sc-picks {
+    gap: 5px;
+  }
+  #sc-picks button {
+    font-size: 12px;
+    padding: 6px 9px 6px 6px;
+  }
+}
+@media (max-width: 370px) {
+  .scan-dialog {
+    padding: 14px;
+  }
+  #sc-choose svg {
+    display: none;
+  }
+  #sc-demo {
+    margin-left: 0;
+  }
+  .scan-link {
+    font-size: 12px;
+  }
+}
+
+#sc-estimate {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--tone);
+  font-size: 13px;
+}
+#sc-estimate b {
+  font-weight: 590;
+}
+#sc-estimate p {
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#sc-card {
+  margin-top: 11px;
+  font-weight: 550;
+  min-height: 26px;
+}

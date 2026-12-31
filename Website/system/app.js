@@ -32,6 +32,8 @@ import { loadStock, saveProject, readProject, binaryStl } from './project.js'
 import { createScene } from './scene.js'
 import { openCalibration } from './calibrate.js'
 import { meshDialog } from './import.js'
+import { openScan } from './scan.js'
+import { createBench } from './bench.js'
 import { createFinder } from './finder.js'
 import { panel } from './fields.js'
 import { names, report, method, cause } from './report.js'
@@ -85,6 +87,8 @@ let example = Object.hasOwn(examples, initial) ? initial : 'cap',
   view = 'iso',
   scene,
   finder,
+  bench,
+  scanRecord,
   result,
   unit = 'N',
   position = 0,
@@ -134,7 +138,7 @@ function shell() {
     scene.dispose()
   }
   $('#app').innerHTML =
-    `<header><div class="wrap top"><div class="brand">${brand}Grip Lab <span>V3.1</span></div>
+    `<header><div class="wrap top"><div class="brand">${brand}Grip Lab <span>V3.2</span></div>
  <div class="nav"><a href="index.html?lang=${zh ? 'zh' : 'en'}#modular">V2.2 ${icon('external', 15)}</a>
  ${button('lang', zh ? 'EN' : '中文', 'swaplang')}
  ${button('open', icon('open', 17) + '<span>' + t('Open', '打开') + '</span>', '', t('Open a project', '打开项目'))}
@@ -175,13 +179,14 @@ function shell() {
     </div>
   </div>
   <section id="finder" class="card" hidden aria-labelledby="finder-title"></section>
+  <section id="bench" class="card"></section>
   <div class="section-title row"><h2>${t('Test results', '测试结果')}</h2><div class="row">${button('report', icon('export', 16) + t('Report', '导出报告'), 'link')}${button('print', t('Print / PDF', '打印 / PDF'), 'soft')}</div></div>
   <p id="summary"></p><p id="record"></p>
   <section id="checks"></section>
   <section id="sweep" class="card"></section>
   ${method(t)}
  </main>
- <footer class="wrap"><div>Grip Lab · V3.1</div><a href="https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2/Website/system" target="_blank" rel="noopener">GitHub ${icon('external', 15)}</a></footer>
+ <footer class="wrap"><div>Grip Lab · V3.2</div><a href="https://github.com/Harrylin667/pellet-gripper/tree/feature/modular-v2/Website/system" target="_blank" rel="noopener">GitHub ${icon('external', 15)}</a></footer>
  <input id="project" hidden type="file" accept=".json">`
   $('#example').value = example
   $('#project').onchange = openProject
@@ -193,6 +198,7 @@ function shell() {
     e.preventDefault()
     test()
   }
+  bench = createBench($('#bench'), { t, icon, file })
   finder = createFinder($('#finder'), {
     stocks,
     t,
@@ -294,6 +300,11 @@ function play(reset) {
   }
   raf = requestAnimationFrame(tick)
 }
+// Drop a scan when the measured dimensions, pose or imaging setup change.
+function scanSignature(q) {
+  const { shape, width, depth, height, x, z, yaw } = q.part
+  return JSON.stringify([shape, width, depth, height, x, z, yaw, q.camera])
+}
 function update(keepSearch = false) {
   if (!keepSearch) finder.reset()
   clearTimeout(pending)
@@ -303,6 +314,9 @@ function update(keepSearch = false) {
   rows = []
   const model = active()
   result = evaluate(c, model.pair, model.closed)
+  bench.update(c, result, model)
+  if (scanRecord && scanRecord.signature !== scanSignature(c))
+    scanRecord = undefined
   error = false
   document.body.classList.remove('invalid')
   $('#invalid').textContent = ''
@@ -433,6 +447,7 @@ function test() {
   else $('#verdict').scrollIntoView({ block: 'nearest' })
 }
 function reset(id) {
+  scanRecord = undefined
   c = preset(id)
   tab = 'task'
   example = id
@@ -448,6 +463,7 @@ async function openProject(e) {
     if (f.size > 6 * 1024 * 1024) throw Error('size')
     const project = readProject(await f.text())
     if (project.model) stocks.custom = project.model
+    scanRecord = undefined
     change(project.c)
     notify(
       t(
@@ -601,8 +617,33 @@ function dispatch(id) {
   if (id === 'run') test()
   if (id === 'fit') chooseView('fit')
   if (id === 'play') play(false)
+  if (id === 'scan') {
+    if (pending) applyInputs()
+    if (error) return $('#fields').reportValidity()
+    stop()
+    return openScan(c, t, icon, active(), (config, measurement) => {
+      tab = 'task'
+      change(config)
+      scanRecord = { signature: scanSignature(c), measurement }
+      chooseView('fit')
+      notify(
+        (measurement.source === 'demo'
+          ? t('Synthetic image · ', '合成示例 · ')
+          : t('Image estimate · ', '图像估算 · ')) +
+          label()[c.part.shape] +
+          ' · ' +
+          c.part.width +
+          ' mm · ' +
+          t(
+            'Only this part is tested. Check height, mass and friction.',
+            '只测试选中工件，请核对高度、质量和摩擦系数。',
+          ),
+      )
+    })
+  }
   if (id === 'cal')
     openCalibration(c, t, (patch, partPatch, demo) => {
+      scanRecord = undefined
       if (partPatch) tab = 'task'
       change({
         ...c,
@@ -638,9 +679,11 @@ function dispatch(id) {
       JSON.stringify(
         {
           type: 'Grip Lab feasibility screen',
-          version: '3.1',
+          version: '3.2',
           generated: new Date().toISOString(),
-          note: 'Kinematic and static estimates, no physical validation. See Website/system for assumptions.',
+          note: 'Kinematic and static estimates. Bench outcomes are user observations. See Website/system for assumptions.',
+          imageMeasurement: scanRecord?.measurement,
+          bench: bench.snapshot(),
           config: c,
           fingers: active().info,
           result,
@@ -715,7 +758,13 @@ document.addEventListener('input', (e) => {
 })
 shell()
 
-if (query.get('demo') === 'measure') {
+if (query.get('demo') === 'scan') {
+  dispatch('scan')
+  $('#sc-demo').click()
+} else if (query.get('demo') === 'bench') {
+  $('#bench details').open = true
+  $('#bench').scrollIntoView({ block: 'start' })
+} else if (query.get('demo') === 'measure') {
   navigateTab('camera')
   dispatch('cal')
   $('#cal-demo').click()

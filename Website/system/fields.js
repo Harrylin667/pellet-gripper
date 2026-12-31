@@ -17,10 +17,11 @@ export function panel({ c, tab, t, model, hasCustom, icon, torqueUnit }) {
   }
   const segments = (path, list) =>
     `<div class="segments">${list.map(([id, label, ic]) => `<button data-choice="${path}" data-value="${id}" aria-pressed="${get(c, path) === id}">${ic ? icon(ic, 18) : ''}${label}</button>`).join('')}</div>`
+  const scan = `<button type="button" data-act="scan" class="link scan-link">${icon('camera', 16)}${t('Scan parts', '识别工件')}</button>`
   const title = (x) => `<h3>${x}</h3>`
   if (tab === 'task')
     return (
-      title(t('Workpiece', '目标工件')) +
+      `<div class="row">${title(t('Workpiece', '目标工件'))}${scan}</div>` +
       segments('part.shape', [
         ['cylinder', t('Cylinder', '圆柱'), 'cylinder'],
         ['box', t('Block', '方块'), 'cube'],
@@ -162,7 +163,7 @@ export function panel({ c, tab, t, model, hasCustom, icon, torqueUnit }) {
     )
   }
   return (
-    title(t('Overhead camera', '俯视摄像头')) +
+    `<div class="row">${title(t('Overhead camera', '俯视摄像头'))}${scan}</div>` +
     segments('camera.enabled', [
       [true, t('Vision guided', '视觉定位')],
       [false, t('Fixed jig', '固定治具')],
